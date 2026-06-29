@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>頭暈評估問卷 · TiTrATE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f2;--surface:#fff;--surface2:#f0ede6;--ink:#1a1814;--ink2:#4a4740;
+  --ink3:#8a8680;--rule:#dedad2;--accent:#c0392b;--accent-soft:#fdf1f0;
+  --green:#16a34a;--green-soft:#f0fdf4;--amber:#d97706;--amber-soft:#fffbeb;
+  --purple:#7c3aed;--teal:#0d9488;--teal-soft:#f0fdfa;
+  --font:'Noto Sans TC',sans-serif;--mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh;font-size:15px;line-height:1.6}
+.masthead{background:var(--ink);border-bottom:3px solid var(--accent)}
+.masthead-inner{max-width:700px;margin:0 auto;padding:26px 24px 20px;display:flex;flex-direction:column;gap:3px}
+.masthead-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(247,246,242,.4)}
+.masthead-title{font-size:24px;font-weight:900;letter-spacing:-.01em;line-height:1.2;color:var(--bg)}
+.masthead-title em{font-style:normal;color:#e87c76}
+.masthead-sub{font-size:12px;color:rgba(247,246,242,.45);margin-top:3px}
+.masthead-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(247,246,242,.6)}
+.prog-bar-wrap{background:#2a2824;padding:10px 24px;max-width:700px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.prog-track{flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;width:0%}
+.prog-label{font-family:var(--mono);font-size:10px;color:rgba(247,246,242,.4);white-space:nowrap}
+main{max-width:700px;margin:0 auto;padding:28px 24px 80px}
+.history{margin-bottom:18px;display:flex;flex-direction:column;gap:5px}
+.history-item{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink3);padding:7px 12px;background:var(--surface2);border-radius:2px;border-left:2px solid var(--rule);cursor:pointer;transition:border-color .15s}
+.history-item:hover{border-color:var(--ink3)}
+.history-q{font-weight:500;color:var(--ink2);flex:1}
+.history-a{font-family:var(--mono);font-size:10px;color:var(--accent);white-space:nowrap}
+.history-edit{font-size:10px;font-family:var(--mono);color:var(--ink3);opacity:0;transition:opacity .15s;margin-left:4px}
+.history-item:hover .history-edit{opacity:1}
+.q-card{background:var(--surface);border:1px solid var(--rule);border-radius:2px;padding:26px 26px 22px;display:none;animation:fadeUp .22s ease both}
+.q-card.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.q-tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.q-tag::after{content:'';flex:1;height:1px;background:var(--rule)}
+.q-text{font-size:17px;font-weight:700;line-height:1.4;color:var(--ink);margin-bottom:7px}
+.q-hint{font-size:12px;color:var(--ink3);margin-bottom:18px;padding-left:11px;border-left:2px solid var(--rule);font-style:italic;line-height:1.6}
+.urgent-bar{background:var(--accent);color:#fff;border-radius:2px;padding:10px 14px;font-size:12px;margin-bottom:14px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:flex-start;gap:13px;padding:13px 15px;border:1.5px solid var(--rule);border-radius:2px;cursor:pointer;transition:border-color .15s,background .15s;background:var(--bg);text-align:left;width:100%;font-family:var(--font)}
+.opt:hover{border-color:var(--ink2);background:var(--surface2)}
+.opt.danger{border-color:rgba(192,57,43,.22);background:rgba(253,241,240,.5)}
+.opt.danger:hover{border-color:var(--accent);background:var(--accent-soft)}
+.opt.danger .opt-main{color:var(--accent)}
+.opt-key{width:21px;height:21px;border:1.5px solid var(--rule);border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink3);flex-shrink:0;margin-top:1px}
+.opt-main{font-size:13px;font-weight:500;color:var(--ink);line-height:1.4}
+.opt-sub{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.5}
+.result-card{background:var(--surface);border:1px solid var(--rule);border-radius:2px;overflow:hidden;display:none;animation:fadeUp .3s ease both}
+.result-card.show{display:block}
+.result-header{background:var(--ink);color:var(--bg);padding:20px 26px}
+.result-header h2{font-size:11px;font-weight:400;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(247,246,242,.45);margin-bottom:4px}
+.result-header p{font-size:15px;font-weight:700;color:var(--bg)}
+.result-body{padding:22px 26px}
+.dx-item{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.dx-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.dx-header{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.dx-rank{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500;flex-shrink:0}
+.dx-rank.r1{background:var(--ink);color:var(--bg)}
+.dx-rank.r2{background:var(--surface2);color:var(--ink2);border:1px solid var(--rule)}
+.dx-rank.r3{background:var(--surface2);color:var(--ink2);border:1px solid var(--rule)}
+.dx-name{font-size:15px;font-weight:700;color:var(--ink);flex:1}
+.dx-pct{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.dx-bar-wrap{height:3px;background:var(--rule);border-radius:2px;overflow:hidden;margin-bottom:9px}
+.dx-bar{height:100%;border-radius:2px;transition:width .8s ease}
+.dx-bar.c1{background:var(--ink)}.dx-bar.c2{background:var(--ink2)}.dx-bar.c3{background:var(--ink3)}
+.dx-action{font-size:12px;color:var(--ink2);line-height:1.7;margin-bottom:7px}
+.dx-action strong{color:var(--ink)}
+.dx-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:2px;border:1px solid}
+.tag.match{background:var(--green-soft);border-color:rgba(22,163,74,.2);color:var(--green)}
+.tag.flag{background:var(--amber-soft);border-color:rgba(217,119,6,.2);color:var(--amber)}
+.tag.alarm{background:var(--accent-soft);border-color:rgba(192,57,43,.2);color:var(--accent)}
+.tag.info{background:var(--teal-soft);border-color:rgba(13,148,136,.2);color:var(--teal)}
+.urgent-result-wrap{background:var(--accent);color:#fff;padding:22px 26px}
+.urgent-result-wrap h2{font-size:16px;font-weight:900;margin-bottom:8px}
+.urgent-result-wrap p{font-size:12px;opacity:.9;line-height:1.7}
+.urgent-actions-box{margin-top:12px;background:rgba(0,0,0,.18);border-radius:2px;padding:9px 13px;font-size:11px;font-family:var(--mono)}
+.result-actions{padding:14px 26px;border-top:1px solid var(--rule);background:var(--surface2);display:flex;gap:9px}
+.btn{padding:9px 18px;border-radius:2px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s}
+.btn:hover{opacity:.8}
+.btn-primary{background:var(--ink);color:var(--bg)}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--rule)}
+.disclaimer{margin-top:20px;font-size:11px;color:var(--ink3);line-height:1.7;padding:12px 14px;border:1px solid var(--rule);border-radius:2px}
+.disclaimer strong{color:var(--ink2)}
+@media(max-width:480px){.masthead-title{font-size:19px}.q-text{font-size:15px}main{padding:18px 14px 56px}.q-card{padding:18px 16px 16px}}
+</style>
+</head>
+<body>
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-eyebrow">臨床輔助工具 · TiTrATE Framework</div>
+    <div class="masthead-title">頭暈<em>評估</em>問卷</div>
+    <div class="masthead-sub">Timing · Triggers · Targeted Exam — 急性、發作性、慢性全覆蓋</div>
+    <div class="masthead-pills">
+      <span class="pill">AVS 急性</span><span class="pill">EVS 誘發型</span><span class="pill">EVS 自發型</span>
+      <span class="pill">CVS / PPPD</span><span class="pill">雙側前庭低下</span><span class="pill">SSCD</span>
+    </div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="prog-label" id="progLabel">0 題已答</div>
+  </div>
+</div>
+<main>
+  <div class="history" id="history"></div>
+  <div id="qArea"></div>
+  <div class="result-card" id="resultCard"></div>
+  <div class="disclaimer" id="disclaimer" style="display:none">
+    <strong>本工具僅供臨床輔助參考，不取代醫師判斷。</strong>
+    問卷結果為機率推算。若有複視、肢體無力、構音障礙、劇烈頭痛、意識改變或無法行走，請立即至急診評估。
+  </div>
+</main>
+<script>
+const Q = {
+  q_redflags:{tag:'第一步 · 排除紅旗症狀',text:'是否有以下任一立即警示症狀？',hint:'這些症狀需立即急診評估',urgent:true,options:[
+    {key:'A',main:'複視、吞嚥困難或發音障礙',value:'rf_neuro',next:'result_urgent_stroke'},
+    {key:'B',main:'肢體突然無力或感覺消失',value:'rf_motor',next:'result_urgent_stroke'},
+    {key:'C',main:'此生最嚴重的頭痛（雷擊頭痛）',value:'rf_headache',next:'result_urgent_stroke'},
+    {key:'D',main:'意識喪失或幾乎昏倒',value:'rf_syncope',next:'result_urgent_cardiac'},
+    {key:'E',main:'胸痛或嚴重心悸',value:'rf_cardiac',next:'result_urgent_cardiac'},
+    {key:'F',main:'以上都沒有',value:'rf_none',next:'q_timing'},
+  ]},
+  q_timing:{tag:'第二步 · Timing 時間模式',text:'這次頭暈，是哪種時間型態？',hint:'TiTrATE 的第一個 T，是分類最關鍵的問題',options:[
+    {key:'A',main:'持續不停，超過 24 小時',sub:'急性前庭症候群（AVS）',value:'timing_avs',next:'q_avs_neuro'},
+    {key:'B',main:'一陣一陣，每次幾秒到幾分鐘',sub:'發作性前庭症候群（EVS）短暫型',value:'timing_evs_short',next:'q_trigger'},
+    {key:'C',main:'一陣一陣，每次幾十分鐘到幾小時',sub:'發作性前庭症候群（EVS）較長型',value:'timing_evs_long',next:'q_trigger'},
+    {key:'D',main:'超過 3 個月，但不是每天都有',sub:'偶爾大發作，每次持續幾小時以上，發作後完全恢復正常',value:'timing_chronic_episodic',next:'q_evs_duration'},
+    {key:'E',main:'持續超過 3 個月，幾乎每天都有',sub:'慢性前庭症候群（CVS）',value:'timing_cvs',next:'q_cvs_char'},
+    {key:'F',main:'今天剛發作，持續中，未超過 24 小時',sub:'早期 AVS，仍需 AVS 路徑評估',value:'timing_avs_early',next:'q_avs_neuro'},
+  ]},
+  q_avs_neuro:{tag:'AVS · 神經學徵象',text:'頭暈同時，有沒有這些神經學症狀？',urgent:true,options:[
+    {key:'A',main:'複視、構音不清、吞嚥困難',value:'avs_cn',next:'result_urgent_stroke'},
+    {key:'B',main:'肢體無力、感覺麻木或共濟失調',value:'avs_motor',next:'result_urgent_stroke'},
+    {key:'C',main:'完全無法站立或坐穩，走路像喝醉酒、東倒西歪',sub:'可能是小腦中風',value:'avs_ataxia',next:'result_urgent_stroke',danger:true},
+    {key:'D',main:'以上都沒有',value:'avs_no_neuro',next:'q_avs_walk'},
+  ]},
+  q_avs_walk:{tag:'AVS · 步態評估',text:'目前能不能行走？',options:[
+    {key:'A',main:'完全無法走，需他人攙扶',value:'cannot_walk',next:'q_avs_hearing',danger:true},
+    {key:'B',main:'走路明顯搖晃，但能走',value:'unsteady_walk',next:'q_avs_hearing'},
+    {key:'C',main:'走路尚可，只是頭暈不舒服',value:'walk_ok',next:'q_avs_hearing'},
+  ]},
+  q_avs_hearing:{tag:'AVS · HINTS Plus 聽力',text:'這次發作有無突然出現單側聽力明顯變差或新發耳鳴？',hint:'新發單側聽損是 HINTS Plus 的「+」，可能提示 AICA 梗塞',options:[
+    {key:'A',main:'有，單側聽力急遽下降加耳鳴',sub:'AICA 梗塞警訊，即使 HIT 異常也需 MRI',value:'new_unilateral_hearing_loss',next:'q_avs_hints',danger:true},
+    {key:'B',main:'有耳鳴，聽力不確定',value:'tinnitus_new',next:'q_avs_hints'},
+    {key:'C',main:'沒有，聽力正常',value:'hearing_normal',next:'q_avs_hints'},
+  ]},
+  q_avs_hints:{tag:'AVS · HINTS 檢查結果',text:'若已執行 HINTS 三步驟，結果是？',hint:'H=頭部衝擊測試 I=眼震方向 TS=斜視偏移。未執行請選最後一項',options:[
+    {key:'A',main:'HINTS 周邊模式',sub:'HIT 異常（有追視）+ 單向眼震 + 無斜視偏移',value:'hints_peripheral',next:'q_risk'},
+    {key:'B',main:'HINTS 中樞模式（任一項符合）',sub:'HIT 正常 / 方向改變眼震 / 有斜視偏移',value:'hints_central',next:'result_urgent_stroke'},
+    {key:'C',main:'純向下跳動或純扭轉眼震',sub:'高度懷疑中樞病灶',value:'hints_downbeat',next:'result_urgent_stroke',danger:true},
+    {key:'D',main:'未執行 HINTS',value:'hints_none',next:'q_risk'},
+  ]},
+  q_trigger:{tag:'EVS · Triggers 誘因',text:'發作有沒有特定誘因？',hint:'TiTrATE 的第二個 T',options:[
+    {key:'A',main:'特定頭部動作誘發（翻身、低頭、仰頭、起床）',sub:'誘發型 EVS — BPPV 最常見（佔 90%）',value:'trigger_positional',next:'q_bppv_dur'},
+    {key:'B',main:'站起來的瞬間',sub:'姿態性低血壓可能',value:'trigger_standing',next:'q_ortho'},
+    {key:'C',main:'特定聲音或壓力（如擤鼻涕）誘發',sub:'上半規管裂隙症（SSCD）可能',value:'trigger_sound',next:'q_risk'},
+    {key:'D',main:'沒有明確誘因，隨機發作',sub:'自發型 EVS — 偏頭痛、梅尼爾、TIA 等',value:'trigger_none',next:'q_evs_duration'},
+    {key:'E',main:'情緒緊張或過度換氣時',value:'trigger_anxiety',next:'q_anxiety_detail'},
+  ]},
+  q_bppv_dur:{tag:'BPPV 評估',text:'每次位置性眩暈發作，通常多久會好？',options:[
+    {key:'A',main:'30 秒以內',sub:'高度符合典型後半規管 BPPV',value:'bppv_30s',next:'q_bppv_dix'},
+    {key:'B',main:'30 秒到 2 分鐘',value:'bppv_1min',next:'q_bppv_dix'},
+    {key:'C',main:'超過 2 分鐘甚至持續',sub:'非典型，需排除中樞性位置性眩暈',value:'bppv_long',next:'q_central_ppv',danger:true},
+  ]},
+  q_bppv_dix:{tag:'BPPV · Dix-Hallpike',text:'有無做 Dix-Hallpike 或 Roll Test？',options:[
+    {key:'A',main:'Dix-Hallpike 陽性',sub:'上跳扭轉眼震，潛伏期後消失，具疲乏性',value:'dix_pos',next:'q_risk'},
+    {key:'B',main:'純向下跳動眼震',sub:'中樞性位置性眩暈，需 MRI',value:'dix_downbeat',next:'result_urgent_central_ppv',danger:true},
+    {key:'C',main:'非典型眼震或結果不確定',value:'dix_atypical',next:'q_central_ppv'},
+    {key:'D',main:'未做',value:'dix_none',next:'q_risk'},
+  ]},
+  q_central_ppv:{tag:'中樞性位置性眩暈',text:'除了位置性眩暈外，是否合併以下任一？',urgent:true,options:[
+    {key:'A',main:'神經學症狀（複視、肢體無力、感覺異常）',value:'cpv_neuro',next:'result_urgent_stroke'},
+    {key:'B',main:'純向下跳動眼震（pure downbeat）',value:'cpv_downbeat',next:'result_urgent_central_ppv'},
+    {key:'C',main:'只有眩暈，無其他症狀',value:'cpv_only',next:'q_risk'},
+  ]},
+  q_ortho:{tag:'姿態性低血壓評估',text:'站起時的頭暈，伴隨哪些症狀？',options:[
+    {key:'A',main:'眼前發黑、冒冷汗、快暈倒',value:'ortho_presyncope',next:'q_meds'},
+    {key:'B',main:'心跳突然加速或停頓感',value:'ortho_palp',next:'q_cardiac_detail',danger:true},
+    {key:'C',main:'只是站起來頭暈，稍坐回就好',value:'ortho_mild',next:'q_meds'},
+  ]},
+  q_cardiac_detail:{tag:'心臟相關評估',text:'心悸合併頭暈，有無以下高風險特徵？',urgent:true,options:[
+    {key:'A',main:'胸痛、呼吸困難或昏厥',value:'cardiac_high',next:'result_urgent_cardiac'},
+    {key:'B',main:'家族有猝死或心律不整病史',value:'cardiac_family',next:'result_urgent_cardiac'},
+    {key:'C',main:'無以上情況',value:'cardiac_low',next:'q_meds'},
+  ]},
+  q_anxiety_detail:{tag:'焦慮 / 換氣評估',text:'焦慮或換氣時的頭暈，特徵是？',options:[
+    {key:'A',main:'感覺脫離現實感、手腳發麻',sub:'符合過度換氣症候群',value:'anxiety_hyperventilation',next:'q_psych_hx'},
+    {key:'B',main:'心跳加速、胸悶，有恐慌感',value:'anxiety_panic',next:'q_psych_hx'},
+    {key:'C',main:'只是緊張，不確定',value:'anxiety_unsure',next:'q_psych_hx'},
+  ]},
+  q_psych_hx:{tag:'心理病史',text:'過去有沒有焦慮症、恐慌症或憂鬱症？',options:[
+    {key:'A',main:'有診斷過焦慮症或恐慌症',value:'psych_anxiety_dx',next:'q_risk'},
+    {key:'B',main:'有憂鬱症病史',value:'psych_depression',next:'q_risk'},
+    {key:'C',main:'近期壓力大，無正式診斷',value:'psych_stress',next:'q_risk'},
+    {key:'D',main:'沒有',value:'psych_none',next:'q_risk'},
+  ]},
+  q_evs_duration:{tag:'EVS · 發作持續時間',text:'每次眩暈發作，通常持續多久？',options:[
+    {key:'A',main:'5 分鐘到 72 小時，有時伴隨頭痛或畏光',sub:'前庭型偏頭痛典型模式',value:'evs_migraine_dur',next:'q_migraine_hx'},
+    {key:'B',main:'20 分鐘到 12 小時，伴隨耳鳴或耳脹',sub:'梅尼爾氏病典型模式',value:'evs_meniere_dur',next:'q_meniere_ear'},
+    {key:'C',main:'數分鐘，突發突止，無前兆',sub:'TIA 需排除，尤其有血管風險者',value:'evs_tia_dur',next:'q_tia_risk',danger:true},
+    {key:'D',main:'幾十秒，隨機不定',value:'evs_short_random',next:'q_migraine_hx'},
+    {key:'E',main:'不固定或不確定',value:'evs_unclear',next:'q_migraine_hx'},
+  ]},
+  q_migraine_hx:{tag:'前庭偏頭痛評估',text:'過去是否有偏頭痛（含有/無先兆）？',options:[
+    {key:'A',main:'有確診的偏頭痛',value:'migraine_dx',next:'q_migraine_features'},
+    {key:'B',main:'疑似偏頭痛，未正式診斷',value:'migraine_suspected',next:'q_migraine_features'},
+    {key:'C',main:'無偏頭痛史',value:'migraine_none',next:'q_meniere_ear'},
+  ]},
+  q_migraine_features:{tag:'前庭偏頭痛 · 發作特徵',text:'眩暈發作時，是否伴隨以下症狀（至少一項）？',options:[
+    {key:'A',main:'單側或搏動性頭痛',value:'mig_headache',next:'q_meniere_ear'},
+    {key:'B',main:'畏光或畏聲',value:'mig_photophobia',next:'q_meniere_ear'},
+    {key:'C',main:'視覺先兆（閃光、鋸齒形）',value:'mig_aura',next:'q_meniere_ear'},
+    {key:'D',main:'以上都沒有（純眩暈）',value:'mig_none_features',next:'q_meniere_ear'},
+  ]},
+  q_meniere_ear:{tag:'梅尼爾氏病評估',text:'耳部症狀符合幾項（同側）？',hint:'梅尼爾氏病診斷需：耳鳴 + 耳悶脹 + 低頻聽損三項全具備',options:[
+    {key:'A',main:'三項都有：耳鳴 + 耳脹悶 + 聽力波動',value:'meniere_full',next:'q_tia_risk'},
+    {key:'B',main:'兩項（耳鳴 + 耳悶，或聽力有問題）',value:'meniere_partial',next:'q_tia_risk'},
+    {key:'C',main:'只有耳鳴，其他沒有',value:'tinnitus_only',next:'q_tia_risk'},
+    {key:'D',main:'以上都沒有',value:'meniere_none',next:'q_tia_risk'},
+  ]},
+  q_tia_risk:{tag:'TIA · 血管風險評估',text:'符合幾項血管風險因子？',hint:'高血壓、糖尿病、心房顫動、抽菸、高血脂、年齡大於 60 歲',options:[
+    {key:'A',main:'3 項以上',value:'vascular_high',next:'q_risk',danger:true},
+    {key:'B',main:'1-2 項',value:'vascular_mid',next:'q_risk'},
+    {key:'C',main:'沒有',value:'vascular_none',next:'q_risk'},
+  ]},
+  q_cvs_char:{tag:'CVS · 慢性症狀特徵',text:'持續超過 3 個月的頭暈，主要是哪種感覺？',options:[
+    {key:'A',main:'站立、走動或面對複雜視覺刺激時加重',sub:'超市貨架、人潮、捷運站等 — PPPD 典型',value:'cvs_pppd_pattern',next:'q_cvs_trigger'},
+    {key:'B',main:'走路搖晃不穩，快速轉頭時視野跳動',sub:'震動幻視（Oscillopsia）— 雙側前庭低下典型',value:'cvs_bvf_pattern',next:'q_cvs_ototoxic'},
+    {key:'C',main:'老年人，整體不穩感，多方面退化',value:'cvs_aging',next:'q_risk'},
+    {key:'D',main:'持續頭暈，走路像喝醉酒、東倒西歪、站不穩',sub:'可能小腦退化',value:'cvs_cerebellar',next:'q_risk'},
+  ]},
+  q_cvs_trigger:{tag:'PPPD 評估',text:'這慢性頭暈，是否由某個事件誘發（3個月前）？',hint:'PPPD 通常由急性前庭事件、偏頭痛發作或焦慮誘發',options:[
+    {key:'A',main:'曾發生過前庭神經炎或類似急性眩暈',value:'pppd_trigger_vestibular',next:'q_risk'},
+    {key:'B',main:'由嚴重偏頭痛發作或焦慮事件誘發',value:'pppd_trigger_migraine',next:'q_risk'},
+    {key:'C',main:'找不到明確誘發事件',value:'pppd_no_trigger',next:'q_risk'},
+  ]},
+  q_cvs_ototoxic:{tag:'雙側前庭低下評估',text:'是否有以下病史或藥物暴露？',hint:'Gentamicin 等氨基醣苷類抗生素為最常見耳毒性藥物',options:[
+    {key:'A',main:'曾使用 Gentamicin 或其他耳毒性抗生素',value:'bvf_ototoxic',next:'q_risk'},
+    {key:'B',main:'梅尼爾氏病多年，雙耳都有症狀',value:'bvf_meniere',next:'q_risk'},
+    {key:'C',main:'曾得過腦膜炎',value:'bvf_meningitis',next:'q_risk'},
+    {key:'D',main:'以上都沒有',value:'bvf_none',next:'q_risk'},
+  ]},
+  q_risk:{tag:'通用 · 風險背景',text:'年齡與血管風險背景？',options:[
+    {key:'A',main:'60 歲以上，有 2 項以上血管風險',value:'risk_high',next:'q_meds'},
+    {key:'B',main:'60 歲以上，無特別風險',value:'risk_age',next:'q_meds'},
+    {key:'C',main:'60 歲以下，有 1 項以上血管風險',value:'risk_young_vascular',next:'q_meds'},
+    {key:'D',main:'60 歲以下，無血管風險',value:'risk_low',next:'q_meds'},
+  ]},
+  q_meds:{tag:'通用 · 藥物與誘因',text:'最近是否有以下任一情況？',options:[
+    {key:'A',main:'新開始或調整用藥（降壓藥、安眠藥、抗癲癇藥等）',value:'med_new',next:'DONE'},
+    {key:'B',main:'嚴重脫水、發燒或電解質異常',value:'med_systemic',next:'DONE'},
+    {key:'C',main:'頭部外傷（近 4 週內）',value:'med_trauma',next:'DONE'},
+    {key:'D',main:'以上都沒有',value:'med_none',next:'DONE'},
+  ]},
+};
+
+const DX = {
+  bppv:{name:'良性陣發性位置性眩暈（BPPV）',phase:'evs',action:'Dix-Hallpike 確認後行 Epley 復位（成功率 80-90%）。後半規管佔 90%，水平半規管用 Barbecue Roll。外傷後 BPPV 建議追蹤。',match:['trigger_positional','bppv_30s','dix_pos'],flag:['med_trauma'],alarm:[]},
+  vestibular_neuritis:{name:'前庭神經炎',phase:'avs',action:'類固醇治療（Prednisolone），前庭復健運動，追蹤聽力。若症狀惡化需 MRI。AVS 中佔約 60%。',match:['timing_avs','hints_peripheral','hearing_normal','avs_no_neuro'],flag:['cannot_walk'],alarm:[]},
+  labyrinthitis:{name:'迷路炎（含聽力受損）',phase:'avs',action:'類固醇治療，聽力學評估（純音聽力圖），注意排除 AICA 梗塞（需 MRI）。有聽損者預後需追蹤。',match:['timing_avs','new_unilateral_hearing_loss','tinnitus_new'],flag:[],alarm:['new_unilateral_hearing_loss']},
+  vestibular_migraine:{name:'前庭型偏頭痛（Vestibular Migraine）',phase:'evs',action:'預防性藥物（Propranolol / Topiramate / Nortriptyline），避免誘因（睡眠、飲食、壓力）。眩暈求診者中佔 10-15%，兒童最常見病因。',match:['migraine_dx','evs_migraine_dur','mig_headache','mig_photophobia','mig_aura'],flag:['migraine_suspected'],alarm:[]},
+  meniere:{name:'梅尼爾氏病（Meniere\'s Disease）',phase:'evs',action:'低鹽飲食（每日 < 2g）、利尿劑、Betahistine。難治性者考慮鼓室內類固醇注射。晚期雙側受累可發展為雙側前庭低下。',match:['meniere_full','evs_meniere_dur'],flag:['meniere_partial'],alarm:[]},
+  tia:{name:'短暫性腦缺血發作（TIA）後循環',phase:'evs',action:'緊急神經科評估，MRI/MRA，抗血小板或抗凝治療。孤立眩暈是後循環中風最常見前驅症狀，漏診後 30 天中風風險為對照組 9.3 倍。',match:['evs_tia_dur','vascular_high'],flag:['vascular_mid','risk_high'],alarm:['vascular_high']},
+  orthostatic:{name:'姿態性低血壓 / 血管迷走神經反射',phase:'evs',action:'量站立前後血壓差（正常立位 3 分鐘內下降 ≥ 20/10 mmHg 可確診），補水，檢視降壓藥，考慮傾斜床測試。',match:['trigger_standing','ortho_presyncope','ortho_mild'],flag:['med_new'],alarm:['ortho_palp']},
+  sscd:{name:'上半規管裂隙症（SSCD）',phase:'evs',action:'高解析度顳骨 CT 確診（0.5mm 薄切），VEMP 測試。症狀輕微可觀察，嚴重者可手術修補，預後良好。',match:['trigger_sound'],flag:[],alarm:[]},
+  pppd:{name:'持續性姿勢知覺性頭暈（PPPD）',phase:'cvs',action:'前庭復健、認知行為治療（CBT）、SSRI/SNRI 藥物治療。功能性慢性眩暈主因，通常由急性前庭事件、偏頭痛或焦慮誘發。',match:['timing_cvs','cvs_pppd_pattern','pppd_trigger_vestibular','pppd_trigger_migraine'],flag:['psych_anxiety_dx','psych_stress'],alarm:[]},
+  bvf:{name:'雙側前庭功能低下（Bilateral Vestibular Failure）',phase:'cvs',action:'確認耳毒性藥物暴露史，video HIT 雙側 / 冷熱水試驗評估，積極前庭復健，注意跌倒預防。',match:['cvs_bvf_pattern','bvf_ototoxic','bvf_meniere','bvf_meningitis'],flag:[],alarm:['bvf_ototoxic']},
+  central_degenerative:{name:'中樞退化性疾病（小腦萎縮 / 帕金森氏症）',phase:'cvs',action:'神經科轉介，MRI 評估小腦與基底核，早期介入平衡復健與步態訓練。',match:['cvs_cerebellar','cvs_aging'],flag:['risk_age'],alarm:[]},
+  anxiety_pppd:{name:'焦慮 / 功能性頭暈（含過度換氣症候群）',phase:'evs',action:'焦慮管理、呼吸訓練、CBT，必要時身心科轉介。排除器質性原因後診斷。',match:['trigger_anxiety','psych_anxiety_dx','anxiety_hyperventilation','anxiety_panic'],flag:['psych_stress'],alarm:[]},
+  medication:{name:'藥物副作用或全身性因素',phase:'evs',action:'回顧所有用藥，確認水分狀態與電解質，與開方醫師討論調整。',match:['med_new','med_systemic'],flag:[],alarm:[]},
+};
+
+const URGENT_CFG = {
+  result_urgent_stroke:{title:'🔴 高度懷疑後循環中風或腦幹病灶',body:'患者出現中樞神經警示徵象。注意：非對比頭部 CT 對後顱窩中風敏感度僅 7-16%，不應以 CT 陰性排除中風。建議立即 MRI，若 48 小時內 MRI 陰性但臨床高度懷疑，需 48-72 小時後重複影像。AVS 中約 25% 為後循環中風。',action:'立即 MRI（非 CT）・神經科緊急會診・監測生命徵象・中風中心評估'},
+  result_urgent_cardiac:{title:'🔴 心因性暈厥 — 需緊急評估',body:'患者出現心悸合併暈厥感，或胸痛、呼吸困難等心血管高風險特徵。',action:'立即心電圖・心臟持續監測・心臟科會診・排除急性冠心症'},
+  result_urgent_central_ppv:{title:'⚠️ 疑似中樞性位置性眩暈',body:'純向下跳動眼震（pure downbeat nystagmus）或非典型 Dix-Hallpike，需排除後顱窩佔位（小腦腫瘤、Arnold-Chiari 畸形、脫髓鞘病灶、小腦梗塞）。',action:'MRI 後顱窩序列・神經外科或神經科會診'},
+};
+
+let history = [];
+let currentQ = 'q_redflags';
+
+function render(){renderHistory();renderQuestion();updateProgress();}
+
+function renderHistory(){
+  const el=document.getElementById('history');
+  el.innerHTML=history.map((h,i)=>`<div class="history-item" data-idx="${i}"><span class="history-q">${h.qText}</span><span class="history-a">${h.optKey}. ${h.optMain}</span><span class="history-edit">← 修改</span></div>`).join('');
+  el.querySelectorAll('.history-item').forEach(el=>el.addEventListener('click',()=>goBack(parseInt(el.dataset.idx,10))));
+}
+
+function renderQuestion(){
+  const area=document.getElementById('qArea');
+  if(currentQ==='DONE'||currentQ.startsWith('result_')){area.innerHTML='';showResult(currentQ);return;}
+  const q=Q[currentQ];if(!q)return;
+  const urgentBar=q.urgent?'<div class="urgent-bar">⚠️ 以下問題涉及緊急評估，請仔細作答</div>':'';
+  area.innerHTML=`<div class="q-card active">${urgentBar}<div class="q-tag">${q.tag}</div><div class="q-text">${q.text}</div>${q.hint?`<div class="q-hint">${q.hint}</div>`:''}<div class="options">${q.options.map((opt,idx)=>`<button class="opt${opt.danger?' danger':''}" data-opt-idx="${idx}"><div class="opt-key">${opt.key}</div><div class="opt-body"><div class="opt-main">${opt.main}</div>${opt.sub?`<div class="opt-sub">${opt.sub}</div>`:''}</div></button>`).join('')}</div></div>`;
+  area.querySelectorAll('.opt').forEach(btn=>btn.addEventListener('click',()=>{
+    const idx=parseInt(btn.dataset.optIdx,10);
+    const opt=Q[currentQ].options[idx];
+    selectOpt(opt.key,opt.value,opt.next,opt.main);
+  }));
+}
+
+function updateProgress(){
+  const pct=Math.min(history.length/11*100,93);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=history.length+' 題已答';
+}
+
+function selectOpt(key,value,next,main){
+  history.push({qId:currentQ,qText:Q[currentQ].text,optKey:key,optMain:main,value});
+  currentQ=next;render();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goBack(idx){
+  history=history.slice(0,idx);
+  if(history.length===0){currentQ='q_redflags';}
+  else{const last=history[history.length-1];const opt=Q[last.qId].options.find(o=>o.value===last.value);currentQ=opt?opt.next:last.qId;}
+  document.getElementById('resultCard').className='result-card';
+  document.getElementById('disclaimer').style.display='none';
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart(){
+  history=[];currentQ='q_redflags';
+  document.getElementById('resultCard').className='result-card';
+  document.getElementById('disclaimer').style.display='none';
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function compute(answers){
+  const vals=answers.map(a=>a.value);
+  const has=v=>vals.includes(v);
+  const hasAnyV=(...vs)=>vs.some(v=>vals.includes(v));
+  const sc={};Object.keys(DX).forEach(k=>{sc[k]=0;});
+  if(has('trigger_positional'))sc.bppv+=35;
+  if(has('bppv_30s'))sc.bppv+=25;if(has('bppv_1min'))sc.bppv+=15;
+  if(has('dix_pos'))sc.bppv+=35;if(has('med_trauma'))sc.bppv+=10;if(has('risk_low'))sc.bppv+=5;
+  if(hasAnyV('timing_avs','timing_avs_early'))sc.vestibular_neuritis+=30;
+  if(has('hints_peripheral'))sc.vestibular_neuritis+=30;
+  if(has('hearing_normal'))sc.vestibular_neuritis+=10;
+  if(has('avs_no_neuro'))sc.vestibular_neuritis+=10;
+  if(hasAnyV('walk_ok','unsteady_walk'))sc.vestibular_neuritis+=5;
+  if(hasAnyV('new_unilateral_hearing_loss','tinnitus_new')){sc.vestibular_neuritis-=15;sc.labyrinthitis+=20;}
+  if(hasAnyV('timing_avs','timing_avs_early'))sc.labyrinthitis+=15;
+  if(has('new_unilateral_hearing_loss'))sc.labyrinthitis+=40;
+  if(has('tinnitus_new'))sc.labyrinthitis+=15;
+  if(has('migraine_dx'))sc.vestibular_migraine+=35;if(has('migraine_suspected'))sc.vestibular_migraine+=18;
+  if(has('evs_migraine_dur'))sc.vestibular_migraine+=20;
+  if(hasAnyV('mig_headache','mig_photophobia','mig_aura'))sc.vestibular_migraine+=20;
+  if(hasAnyV('timing_evs_short','timing_evs_long','timing_chronic_episodic'))sc.vestibular_migraine+=5;
+  if(has('trigger_none'))sc.vestibular_migraine+=5;
+  if(has('meniere_full'))sc.meniere+=50;if(has('meniere_partial'))sc.meniere+=25;
+  if(has('evs_meniere_dur'))sc.meniere+=25;if(has('tinnitus_only'))sc.meniere+=8;if(has('timing_chronic_episodic')){sc.meniere+=10;sc.vestibular_migraine+=10;}
+  if(has('evs_tia_dur'))sc.tia+=30;if(has('vascular_high'))sc.tia+=30;
+  if(has('vascular_mid'))sc.tia+=15;if(has('risk_high'))sc.tia+=15;
+  if(has('risk_young_vascular'))sc.tia+=8;
+  if(has('trigger_standing'))sc.orthostatic+=40;
+  if(has('ortho_presyncope'))sc.orthostatic+=20;if(has('ortho_mild'))sc.orthostatic+=15;
+  if(has('med_new')){sc.orthostatic+=10;sc.medication+=15;}
+  if(has('trigger_sound'))sc.sscd+=65;
+  if(has('timing_cvs'))sc.pppd+=25;if(has('cvs_pppd_pattern'))sc.pppd+=35;
+  if(hasAnyV('pppd_trigger_vestibular','pppd_trigger_migraine'))sc.pppd+=20;
+  if(hasAnyV('psych_anxiety_dx','psych_stress'))sc.pppd+=10;
+  if(has('cvs_bvf_pattern'))sc.bvf+=35;if(has('bvf_ototoxic'))sc.bvf+=35;
+  if(has('bvf_meniere'))sc.bvf+=20;if(has('bvf_meningitis'))sc.bvf+=20;
+  if(has('cvs_cerebellar'))sc.central_degenerative+=40;if(has('cvs_aging'))sc.central_degenerative+=30;
+  if(has('risk_age'))sc.central_degenerative+=10;
+  if(has('trigger_anxiety'))sc.anxiety_pppd+=30;if(has('psych_anxiety_dx'))sc.anxiety_pppd+=30;
+  if(has('anxiety_hyperventilation'))sc.anxiety_pppd+=20;if(has('anxiety_panic'))sc.anxiety_pppd+=15;
+  if(has('psych_stress'))sc.anxiety_pppd+=10;
+  if(has('med_new'))sc.medication+=30;if(has('med_systemic'))sc.medication+=20;
+  const entries=Object.entries(sc).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const total=entries.reduce((s,[,v])=>s+v,0)||1;
+  const ranked=entries.map(([k,v])=>({key:k,raw:v,pct:Math.round(v/total*100)}));
+  if(ranked[0]&&ranked[0].pct>=72)return{diagnoses:[ranked[0]]};
+  return{diagnoses:ranked.slice(0,3)};
+}
+
+function showResult(type){
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progLabel').textContent='完成';
+  const rc=document.getElementById('resultCard');
+  rc.className='result-card show';
+  if(URGENT_CFG[type]){
+    const cfg=URGENT_CFG[type];
+    rc.innerHTML=`<div class="urgent-result-wrap"><h2>${cfg.title}</h2><p>${cfg.body}</p><div class="urgent-actions-box">建議行動：${cfg.action}</div></div><div class="result-actions"><button class="btn btn-primary" id="rb">重新評估</button></div>`;
+    rc.querySelector('#rb').addEventListener('click',restart);
+    document.getElementById('disclaimer').style.display='block';return;
+  }
+  const result=compute(history);
+  const vals=history.map(h=>h.value);
+  const has=v=>vals.includes(v);
+  const hasAnyV=(...vs)=>vs.some(v=>vals.includes(v));
+  const phaseLabel={avs:'急性前庭症候群 · AVS',evs:'發作性前庭症候群 · EVS',cvs:'慢性前庭症候群 · CVS'};
+  let body='';
+  result.diagnoses.forEach((dx,i)=>{
+    const info=DX[dx.key];if(!info)return;
+    const rankCls=['r1','r2','r3'][i]||'r3';
+    const barCls=['c1','c2','c3'][i]||'c3';
+    const mTags=info.match.filter(t=>has(t)).map(()=>'<span class="tag match">✓ 症狀吻合</span>').join('');
+    const fTags=info.flag.filter(t=>has(t)).map(()=>'<span class="tag flag">△ 注意</span>').join('');
+    const aTags=info.alarm.filter(t=>has(t)).map(()=>'<span class="tag alarm">⚠ 需追蹤</span>').join('');
+    const pTag=`<span class="tag info">${phaseLabel[info.phase]||''}</span>`;
+    body+=`<div class="dx-item"><div class="dx-header"><div class="dx-rank ${rankCls}">${i+1}</div><div class="dx-name">${info.name}</div><div class="dx-pct">${dx.pct}%</div></div><div class="dx-bar-wrap"><div class="dx-bar ${barCls}" style="width:${dx.pct}%"></div></div><div class="dx-action"><strong>建議處置：</strong>${info.action}</div><div class="dx-tags">${mTags}${fTags}${aTags}${pTag}</div></div>`;
+  });
+  const hasVascular=hasAnyV('vascular_high','vascular_mid','risk_high','risk_young_vascular');
+  const hasEvs=hasAnyV('timing_evs_short','timing_evs_long');
+  const hasTia=result.diagnoses.find(d=>d.key==='tia');
+  const addendum=hasVascular&&hasEvs&&!hasTia?`<div style="background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.2);border-radius:2px;padding:14px 18px"><strong style="color:var(--accent);font-size:12px;">⚠️ TIA 尚未完全排除</strong><p style="font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.7">患者有血管風險因子，建議同步評估後循環 TIA，尤其若發作為突發突止型態。漏診 TIA 後 30 天中風相對風險為對照組的 9.3 倍。</p></div>`:'';
+  rc.innerHTML=`<div class="result-header"><h2>評估結果 · Differential Diagnosis</h2><p>${result.diagnoses.length===1?'高度符合單一診斷':'依可能性排列的鑑別診斷'}</p></div><div class="result-body">${body}</div>${addendum}<div class="result-actions"><button class="btn btn-primary" id="rb2">重新評估</button><button class="btn btn-ghost" onclick="window.print()">列印</button></div>`;
+  rc.querySelector('#rb2').addEventListener('click',restart);
+  document.getElementById('disclaimer').style.display='block';
+}
+
+render();
+</script>
+</body>
+</html>
