@@ -103,6 +103,10 @@ main{max-width:700px;margin:0 auto;padding:28px 24px 80px}
 .s-strong{background:var(--ink);color:var(--bg)}
 .s-maybe{background:var(--surface);color:var(--ink2);border:1px solid var(--rule)}
 @media(max-width:480px){.masthead-title{font-size:19px}.q-text{font-size:15px}main{padding:18px 14px 56px}.q-card{padding:18px 16px 16px}}
+.dept-item{padding:12px 14px;background:var(--surface2);border-left:3px solid var(--teal);border-radius:2px;margin-bottom:10px}
+.dept-name{font-size:14px;font-weight:700;color:var(--ink)}
+.dept-why{font-size:11px;color:var(--ink3);margin:2px 0 6px}
+.dept-tests{padding-left:18px;font-size:12px;color:var(--ink2);line-height:1.8}
 </style>
 </head>
 <body>
@@ -133,12 +137,14 @@ main{max-width:700px;margin:0 auto;padding:28px 24px 80px}
 <script>
 const Q = {
   q_redflags:{tag:'第一步 · 排除紅旗症狀',text:'是否有以下任一立即警示症狀？',hint:'這些症狀需立即急診評估',urgent:true,options:[
-    {key:'A',main:'複視、吞嚥困難或發音障礙',value:'rf_neuro',next:'result_urgent_stroke'},
+    {key:'A',main:'突然新發的複視、吞嚥困難或發音障礙',value:'rf_neuro',next:'result_urgent_stroke'},
     {key:'B',main:'肢體突然無力或感覺消失',value:'rf_motor',next:'result_urgent_stroke'},
     {key:'C',main:'此生最嚴重的頭痛（雷擊頭痛）或突發劇烈頸痛',value:'rf_headache',next:'result_urgent_stroke'},
     {key:'D',main:'意識喪失或幾乎昏倒',value:'rf_syncope',next:'result_urgent_cardiac'},
     {key:'E',main:'胸痛或嚴重心悸',value:'rf_cardiac',next:'result_urgent_cardiac'},
-    {key:'F',main:'以上都沒有',value:'rf_none',next:'q_timing'},
+    {key:'F',main:'眼睛脹痛、視力模糊，合併同側頭痛',sub:'急性隅角閉鎖性青光眼可能',value:'rf_eye',next:'result_urgent_glaucoma'},
+    {key:'G',main:'突然單側聽力喪失（數小時至數天內）',sub:'突發性聽力喪失',value:'rf_ssnhl',next:'result_urgent_ssnhl'},
+    {key:'H',main:'以上都沒有',value:'rf_none',next:'q_timing'},
   ]},
   q_timing:{tag:'第二步 · Timing 時間模式',text:'這次頭暈，是哪種時間型態？',hint:'TiTrATE 的第一個 T，是分類最關鍵的問題',options:[
     {key:'A',main:'持續不停，超過 24 小時',sub:'急性前庭症候群（AVS）',value:'timing_avs',next:'q_avs_neuro'},
@@ -176,6 +182,7 @@ const Q = {
     {key:'C',main:'特定聲音或壓力（如擤鼻涕）誘發',sub:'上半規管裂隙症（SSCD）可能',value:'trigger_sound',next:'q_risk'},
     {key:'D',main:'沒有明確誘因，隨機發作',sub:'自發型 EVS — 偏頭痛、梅尼爾、TIA 等',value:'trigger_none',next:'q_evs_duration'},
     {key:'E',main:'情緒緊張或過度換氣時',value:'trigger_anxiety',next:'q_anxiety_detail'},
+    {key:'F',main:'運動中、運動後或久站時',sub:'心因性或反射性暈厥需排除',value:'trigger_exertion',next:'q_cardiac_detail'},
   ]},
   q_bppv_dur:{tag:'BPPV 評估',text:'每次位置性眩暈發作，通常多久會好？',options:[
     {key:'A',main:'30 秒以內',sub:'高度符合典型後半規管 BPPV',value:'bppv_30s',next:'q_bppv_dix'},
@@ -198,7 +205,7 @@ const Q = {
     {key:'B',main:'心跳突然加速或停頓感',value:'ortho_palp',next:'q_cardiac_detail',danger:true},
     {key:'C',main:'只是站起來頭暈，稍坐回就好',value:'ortho_mild',next:'q_context'},
   ]},
-  q_cardiac_detail:{tag:'心臟相關評估',text:'心悸合併頭暈，有無以下高風險特徵？',urgent:true,options:[
+  q_cardiac_detail:{tag:'心臟相關評估',text:'心悸、運動中/後或久站時的頭暈，有無以下高風險特徵？',urgent:true,options:[
     {key:'A',main:'胸痛、呼吸困難或昏厥',value:'cardiac_high',next:'result_urgent_cardiac'},
     {key:'B',main:'家族有猝死或心律不整病史',value:'cardiac_family',next:'result_urgent_cardiac'},
     {key:'C',main:'無以上情況',value:'cardiac_low',next:'q_context'},
@@ -253,6 +260,10 @@ const Q = {
     {key:'B',main:'走路搖晃不穩，快速轉頭時視野跳動',sub:'震動幻視（Oscillopsia）— 雙側前庭低下典型',value:'cvs_bvf_pattern',next:'q_cvs_ototoxic'},
     {key:'C',main:'年長者，腳軟、走路搖晃、容易跌倒，沒有旋轉感',sub:'肌少症、視力與本體覺退化常見',value:'cvs_aging',next:'q_risk'},
     {key:'D',main:'持續頭暈，走路像喝醉酒、東倒西歪、站不穩',sub:'可能小腦退化',value:'cvs_cerebellar',next:'q_risk'},
+    {key:'E',main:'走路不穩，同時有站起來暈、排尿困難、便秘或出汗異常',sub:'多發性系統萎縮症（MSA）等自律神經退化',value:'cvs_msa',next:'q_risk'},
+    {key:'F',main:'單側耳鳴或聽力逐漸變差，合併走路不穩',sub:'聽神經瘤、小腦橋腦角腫瘤',value:'cvs_cpa',next:'q_risk'},
+    {key:'G',main:'較年輕，曾反覆出現視力模糊、肢體麻木或無力的發作',sub:'多發性硬化症（脫髓鞘疾病）',value:'cvs_ms',next:'q_risk'},
+    {key:'H',main:'長期頭暈，合併睡眠障礙、慢性疲勞、情緒低落或不明身體痛楚',sub:'憂鬱或身心症相關頭暈（需先排除器質性原因）',value:'cvs_somatic',next:'q_psych_hx'},
   ]},
   q_cvs_trigger:{tag:'PPPD 評估',text:'這慢性頭暈，是否由某個事件誘發（3個月前）？',hint:'PPPD 通常由急性前庭事件、偏頭痛發作或焦慮誘發',options:[
     {key:'A',main:'曾發生過前庭神經炎或類似急性眩暈',value:'pppd_trigger_vestibular',next:'q_risk'},
@@ -278,7 +289,12 @@ const Q = {
     {key:'D',main:'空腹時冒冷汗發抖，或長期疲倦、臉色蒼白、經血量多',sub:'貧血、低血糖、甲狀腺等代謝因素',value:'ctx_metabolic',next:'q_meds'},
     {key:'E',main:'喝酒後或宿醉，或長期飲酒後走路不穩',value:'ctx_alcohol',next:'q_meds'},
     {key:'F',main:'近 3 個月內頭部受撞擊、車禍或跌倒後開始，伴頭痛、專注力差、怕吵怕光',sub:'腦震盪後頭暈',value:'ctx_concussion',next:'q_meds'},
-    {key:'G',main:'以上都不符合',value:'ctx_none',next:'q_meds',exclusive:true},
+    {key:'G',main:'新配眼鏡、換多焦鏡片，或近期白內障/近視雷射手術後',sub:'度數改變或兩眼度數差異；適應期常見，度數無誤可先觀察 2–3 個月',value:'ctx_refractive',next:'q_meds'},
+    {key:'H',main:'遮住一眼後，另一眼仍看到重影（單眼複視）',sub:'多為散光、白內障等屈光問題',value:'ctx_mono_diplopia',next:'q_meds'},
+    {key:'I',main:'遮住一眼後重影就消失（雙眼複視），且並非突然新發',sub:'斜視、腦神經或眼肌/眼窩疾病；若突然新發請回到紅旗症狀',value:'ctx_bino_diplopia',next:'q_meds'},
+    {key:'J',main:'看東西會晃動，或被告知眼球不自主跳動（後天新出現）',sub:'需排除腦幹、小腦病灶',value:'ctx_nystagmus',next:'q_meds'},
+    {key:'K',main:'脊髓損傷或長期臥床，由躺/坐轉站立時頭暈',sub:'姿態性低血壓（復健科常見）',value:'ctx_bedridden',next:'q_meds'},
+    {key:'L',main:'以上都不符合',value:'ctx_none',next:'q_meds',exclusive:true},
   ]},
   q_meds:{tag:'通用 · 藥物與誘因',text:'最近是否有以下情況？',multi:true,hint:'可複選',options:[
     {key:'A',main:'新開始或調整用藥（降壓藥、安眠藥、抗癲癇藥等）',value:'med_new',next:'DONE'},
@@ -301,20 +317,79 @@ const DX = {
   vestibular_migraine:{name:'前庭型偏頭痛（Vestibular Migraine）',phase:'evs',action:'預防性藥物（Propranolol / Topiramate / Nortriptyline），避免誘因（睡眠、飲食、壓力）。眩暈求診者中佔 10-15%，兒童最常見病因。',match:['migraine_dx','evs_migraine_dur','mig_headache','mig_photophobia','mig_aura'],flag:['migraine_suspected'],alarm:[]},
   meniere:{name:'梅尼爾氏病（Meniere\'s Disease）',phase:'evs',action:'低鹽飲食（每日 < 2g）、利尿劑、Betahistine。難治性者考慮鼓室內類固醇注射。晚期雙側受累可發展為雙側前庭低下。',match:['meniere_full','evs_meniere_dur'],flag:['meniere_partial'],alarm:[]},
   tia:{name:'短暫性腦缺血發作（TIA）後循環',phase:'evs',action:'緊急神經科評估，MRI/MRA，抗血小板或抗凝治療。孤立眩暈是後循環中風最常見前驅症狀，漏診後 30 天中風風險為對照組 9.3 倍。',match:['evs_tia_dur','vascular_high'],flag:['vascular_mid','risk_high'],alarm:['vascular_high']},
-  orthostatic:{name:'姿態性低血壓 / 血管迷走神經反射',phase:'evs',action:'量站立前後血壓差（正常立位 3 分鐘內下降 ≥ 20/10 mmHg 可確診），補水，檢視降壓藥，考慮傾斜床測試。',match:['trigger_standing','ortho_presyncope','ortho_mild'],flag:['med_new'],alarm:['ortho_palp']},
+  orthostatic:{name:'姿態性低血壓 / 血管迷走神經反射',phase:'evs',action:'量站立前後血壓差（正常立位 3 分鐘內下降 ≥ 20/10 mmHg 可確診），補水，檢視降壓藥，考慮傾斜床測試。',match:['trigger_standing','ortho_presyncope','ortho_mild','ctx_bedridden'],flag:['med_new'],alarm:['ortho_palp']},
   sscd:{name:'上半規管裂隙症（SSCD）',phase:'evs',action:'高解析度顳骨 CT 確診（0.5mm 薄切），VEMP 測試。症狀輕微可觀察，嚴重者可手術修補，預後良好。',match:['trigger_sound'],flag:[],alarm:[]},
   pppd:{name:'持續性姿勢知覺性頭暈（PPPD）',phase:'cvs',action:'前庭復健、認知行為治療（CBT）、SSRI/SNRI 藥物治療。功能性慢性眩暈主因，通常由急性前庭事件、偏頭痛或焦慮誘發。',match:['timing_cvs','cvs_pppd_pattern','pppd_trigger_vestibular','pppd_trigger_migraine'],flag:['psych_anxiety_dx','psych_stress'],alarm:[]},
   bvf:{name:'雙側前庭功能低下（Bilateral Vestibular Failure）',phase:'cvs',action:'確認耳毒性藥物暴露史，video HIT 雙側 / 冷熱水試驗評估，積極前庭復健，注意跌倒預防。',match:['cvs_bvf_pattern','bvf_ototoxic','bvf_meniere','bvf_meningitis'],flag:[],alarm:['bvf_ototoxic']},
-  central_degenerative:{name:'中樞退化性疾病（小腦萎縮 / 帕金森氏症）',phase:'cvs',action:'神經科轉介，MRI 評估小腦與基底核，早期介入平衡復健與步態訓練。',match:['cvs_cerebellar','cvs_aging'],flag:['risk_age'],alarm:[]},
+  central_degenerative:{name:'中樞退化性疾病（小腦萎縮 / MSA / 帕金森氏症）',phase:'cvs',action:'神經科轉介，MRI 評估小腦與基底核，早期介入平衡復健與步態訓練。',match:['cvs_cerebellar','cvs_aging','cvs_msa'],flag:['risk_age'],alarm:[]},
   anxiety_pppd:{name:'焦慮 / 功能性頭暈（含過度換氣症候群）',phase:'evs',action:'焦慮管理、呼吸訓練、CBT，必要時身心科轉介。排除器質性原因後診斷。',match:['trigger_anxiety','psych_anxiety_dx','anxiety_hyperventilation','anxiety_panic','anxiety_dissociation'],flag:['psych_stress'],alarm:[]},
   medication:{name:'藥物副作用或全身性因素',phase:'evs',action:'回顧所有用藥，確認水分狀態與電解質，與開方醫師討論調整。',match:['med_new','med_systemic'],flag:[],alarm:[]},
+  refractive:{name:'屈光相關頭暈（新配眼鏡 / 術後 / 單眼複視）',phase:'other',action:'確認最佳矯正視力與現用眼鏡度數。新眼鏡適應期（長者換多焦鏡片尤明顯）若度數無誤可先觀察 2–3 個月；白內障或雷射術後可能因兩眼度數差異不適。單眼複視多為散光、白內障。',match:['ctx_refractive','ctx_mono_diplopia'],flag:[],alarm:[]},
+  binocular_diplopia:{name:'雙眼複視（斜視 / 腦神經 / 眼肌眼窩疾病）',phase:'other',action:'遮一眼即消失。可能為先天或後天斜視、第 3/4/6 對腦神經、腦幹或前庭系統受損，或甲狀腺眼疾、眼窩腫瘤、發炎。以 Hess chart 評估斜視；突然新發或合併神經症狀需緊急神經評估。',match:['ctx_bino_diplopia'],flag:[],alarm:['ctx_bino_diplopia']},
+  nystagmus:{name:'後天眼球震顫（需排除中樞病灶）',phase:'other',action:'後天眼震會造成視力障礙與暈眩，常與腦幹、小腦病灶有關，需 MRI 排除發炎、梗塞、腫瘤壓迫。先天性眼震多已適應，通常不抱怨暈眩。',match:['ctx_nystagmus'],flag:[],alarm:['ctx_nystagmus']},
+  cardiac:{name:'心因性 / 反射性暈厥或心律不整相關頭暈',phase:'evs',action:'測臥立位血壓與 ECG；陣發性者以 Holter / Loop recorder 捕捉；已知心臟病或運動中暈厥者加做心臟超音波與運動心電圖。檢視降壓藥、利尿劑等影響心跳的藥物。',match:['trigger_exertion','ortho_palp','cardiac_low'],flag:['vf_af'],alarm:[]},
+  central_structural:{name:'中樞結構性病變（聽神經瘤 / 小腦橋腦角腫瘤 / 多發性硬化症）',phase:'cvs',action:'單側聽力漸進下降合併耳鳴與不穩，疑聽神經瘤或小腦橋腦角腫瘤；較年輕且有反覆視力或感覺運動症狀，疑多發性硬化症。建議 MRI、純音聽力與腦幹聽覺誘發電位，轉神經科。',match:['cvs_cpa','cvs_ms'],flag:[],alarm:[]},
+  somatic:{name:'憂鬱 / 身心症相關頭暈',phase:'cvs',action:'屬排除性診斷：需先確認耳科與神經科檢查無結構異常。以 HADS 評估焦慮與憂鬱，精神科治療，可合併前庭復健。',match:['cvs_somatic'],flag:['psych_depression'],alarm:[]},
 };
 
 const URGENT_CFG = {
+  result_urgent_glaucoma:{title:'🔴 疑似急性眼壓上升（急性隅角閉鎖性青光眼）',body:'眼睛脹痛、視力模糊，常合併同側頭痛，病人有時僅以「頭暈」表達。',action:'立即眼科急診・測量眼壓・最佳矯正視力'},
+  result_urgent_ssnhl:{title:'⚠️ 疑似突發性聽力喪失',body:'突發單側聽力受損屬耳科急症，需盡速評估；若合併持續眩暈或神經學症狀，須排除 AICA 梗塞。',action:'盡速耳鼻喉科就診・純音聽力檢查・必要時 MRI'},
   result_urgent_stroke:{title:'🔴 高度懷疑後循環中風或腦幹病灶',body:'患者出現中樞神經警示徵象。注意：非對比頭部 CT 對後顱窩中風敏感度僅 7-16%，不應以 CT 陰性排除中風。建議立即 MRI，若 48 小時內 MRI 陰性但臨床高度懷疑，需 48-72 小時後重複影像。AVS 中約 25% 為後循環中風。',action:'立即 MRI（非 CT）・神經科緊急會診・監測生命徵象・中風中心評估'},
   result_urgent_cardiac:{title:'🔴 心因性暈厥 — 需緊急評估',body:'患者出現心悸合併暈厥感，或胸痛、呼吸困難等心血管高風險特徵。',action:'立即心電圖・心臟持續監測・心臟科會診・排除急性冠心症'},
   result_urgent_central_ppv:{title:'⚠️ 疑似中樞性位置性眩暈',body:'純向下跳動眼震（pure downbeat nystagmus）或非典型 Dix-Hallpike，需排除後顱窩佔位（小腦腫瘤、Arnold-Chiari 畸形、脫髓鞘病灶、小腦梗塞）。',action:'MRI 後顱窩序列・神經外科或神經科會診'},
 };
+
+const T_ENT=['純音聽力檢查','內耳前庭功能檢查（ENG＋Caloric test）','鼓室檢查','耳鏡／內視鏡檢查'];
+const T_BAL=['Romberg Test（靜態平衡）','Fukuda Stepping Test（原地踏步偏移）','Berg Balance Scale（功能性平衡）','Functional Gait Assessment（動態步態與平衡）；物理治療師檢查，自費'];
+const T_EYE=['最佳矯正驗光視力','眼壓','攜帶目前眼鏡測量度數'];
+const T_MRI='腦部 MRI／MRA';
+const T_ORTHO='臥位及站立血壓、心跳';
+const T_CARD=[T_ORTHO,'12 導程心電圖（ECG）','24 小時／1~2 週 Holter、Loop recorder（依發作頻率）','心臟超音波','運動心電圖（Treadmill）','頸動脈超音波（非常規，依臨床需求）'];
+const REF={
+  result_urgent_stroke:[['急診／神經內科',[T_MRI+'（非 CT；陰性但高度懷疑時 48–72 小時後重複）','頸動脈超音波','抽血','腦幹聽覺誘發電位（視情況）']]],
+  result_urgent_cardiac:[['急診／心臟內科',['12 導程心電圖（ECG）','心臟持續監測','Holter／Loop recorder','心臟超音波','運動心電圖（穩定後）','抽血']]],
+  result_urgent_central_ppv:[['神經內科／神經外科',['腦部 MRI（後顱窩序列）','MRA']],['耳鼻喉頭頸外科',['內耳前庭功能檢查（ENG＋Caloric test）']]],
+  result_urgent_glaucoma:[['眼科（急診）',['眼壓','最佳矯正驗光視力']]],
+  result_urgent_ssnhl:[['耳鼻喉頭頸外科（盡速）',T_ENT],['神經內科',['腦部 MRI（合併持續眩暈或神經症狀時，排除 AICA 梗塞）']]],
+  bppv:[['耳鼻喉頭頸外科',T_ENT]],
+  vestibular_neuritis:[['耳鼻喉頭頸外科',T_ENT],['神經內科',['腦部 MRI（症狀惡化或疑中樞時）']]],
+  labyrinthitis:[['耳鼻喉頭頸外科',T_ENT],['神經內科',['腦部 MRI（排除 AICA 梗塞）','腦幹聽覺誘發電位']]],
+  vestibular_migraine:[['神經內科',[T_MRI+'（排除其他病因）','抽血']],['耳鼻喉頭頸外科',['純音聽力檢查','ENG＋Caloric test（排除梅尼爾氏症等周邊病因）']]],
+  meniere:[['耳鼻喉頭頸外科',T_ENT],['神經內科',['腦部 MRI／腦幹聽覺誘發電位（排除聽神經瘤）']]],
+  tia:[['神經內科',[T_MRI,'頸動脈超音波','抽血','RRIV（自律神經功能）']],['心臟內科',['12 導程心電圖（ECG）','Holter／Loop recorder（偵測心房顫動等）','心臟超音波','頸動脈超音波（依臨床需求）']]],
+  orthostatic:[['心臟內科',[T_ORTHO,'12 導程心電圖（ECG）','傾斜床測試（必要時）']],['神經內科',['RRIV（自律神經功能）','抽血']],['復健科（脊髓損傷／長期臥床者）',[T_ORTHO]]],
+  sscd:[['耳鼻喉頭頸外科',['高解析度顳骨 CT（0.5 mm）','VEMP','純音聽力檢查']]],
+  pppd:[['神經內科',['腦部 MRI（排除其他病因）','RRIV（自律神經功能）']],['精神科',['HADS 醫院焦慮與憂鬱量表','HRV 心率變異分析']],['耳鼻喉頭頸外科',['ENG＋Caloric test（排除前庭疾病）']],['復健科',T_BAL]],
+  bvf:[['耳鼻喉頭頸外科',['純音聽力檢查','ENG＋Caloric test','video HIT']],['復健科',T_BAL]],
+  central_degenerative:[['神經內科',[T_MRI,'RRIV（疑 MSA 時）',T_ORTHO,'抽血']],['復健科',T_BAL]],
+  central_structural:[['神經內科／神經外科',['腦部 MRI（含小腦橋腦角）','腦幹聽覺誘發電位']],['耳鼻喉頭頸外科',['純音聽力檢查']]],
+  anxiety_pppd:[['精神科（排除器質性病因後）',['HADS 醫院焦慮與憂鬱量表','HRV 心率變異分析']],['心臟內科',['12 導程心電圖（ECG）；心悸、胸悶者先排除心臟因素']]],
+  somatic:[['精神科',['HADS 醫院焦慮與憂鬱量表','HRV 心率變異分析']],['耳鼻喉頭頸外科／神經內科',['ENG＋Caloric test、腦部 MRI（先確認無結構異常）']]],
+  cardiac:[['心臟內科',T_CARD]],
+  medication:[['開藥科別／心臟內科',[T_ORTHO,'12 導程心電圖（ECG）','抽血（電解質）']]],
+  multisensory:[['復健科',T_BAL],['眼科',T_EYE],['心臟內科／神經內科',[T_ORTHO+'（排除姿態性低血壓）']]],
+  cervicogenic:[['復健科',T_BAL],['神經內科',['頸動脈超音波／MRA（突發劇烈頸痛或神經症狀，排除椎動脈剝離）']]],
+  visual:[['眼科',T_EYE]],
+  refractive:[['眼科',T_EYE]],
+  binocular_diplopia:[['眼科',T_EYE.concat(['斜視檢查（Hess chart）'])],['神經內科',['腦部 MRI（排除第 3、4、6 對腦神經或腦幹病灶）']]],
+  nystagmus:[['神經內科',['腦部 MRI（腦幹、小腦：排除發炎、梗塞、腫瘤）']],['眼科',T_EYE]],
+  metabolic:[['家醫科／內科',['抽血：血紅素、鐵蛋白、血糖／HbA1c、電解質、甲狀腺功能、維生素 B12']]],
+  alcohol:[['神經內科',['抽血（含維生素 B1）','腦部 MRI（評估小腦）']],['復健科',T_BAL]],
+  concussion:[['神經內科',['腦部影像評估（MRI）']],['耳鼻喉頭頸外科',['純音聽力檢查','ENG＋Caloric test（外傷後 BPPV／前庭受損）']],['復健科',['前庭與眼動復健；動態平衡功能檢查']]],
+};
+function deptSummary(keys){
+  const m=new Map();
+  keys.forEach(k=>{(REF[k]||[]).forEach(([d,ts])=>{
+    if(!m.has(d))m.set(d,{why:[],ts:[]});
+    const o=m.get(d);const nm=DX[k]&&DX[k].name;
+    if(nm&&!o.why.includes(nm))o.why.push(nm);
+    ts.forEach(t=>{if(!o.ts.includes(t))o.ts.push(t);});
+  });});
+  if(!m.size)return'';
+  return '<div class="sec-title">建議就診科別與可能的相關檢查</div><div class="sec-note">依上方結果整理並依優先順序排列；實際檢查項目由醫師依臨床判斷決定。精神科診斷屬排除性診斷，需先確認耳科與神經科無器質性異常。</div>'+
+    Array.from(m).map(([d,o])=>`<div class="dept-item"><div class="dept-name">🏥 ${d}</div>${o.why.length?`<div class="dept-why">對應：${o.why.join('、')}</div>`:''}<ul class="dept-tests">${o.ts.map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('');
+}
 
 let history = [];
 let currentQ = 'q_redflags';
@@ -433,8 +508,19 @@ function compute(vals){
   if(has('anxiety_hyperventilation'))sc.anxiety_pppd+=20;if(has('anxiety_panic'))sc.anxiety_pppd+=15;
   if(has('psych_stress'))sc.anxiety_pppd+=10;
   if(has('anxiety_dissociation')){sc.anxiety_pppd+=20;sc.pppd+=5;}
+  if(has('trigger_exertion'))sc.cardiac+=40;
+  if(has('ortho_palp'))sc.cardiac+=40;
+  if(has('cardiac_low'))sc.cardiac+=15;
+  if(has('vf_af'))sc.cardiac+=10;
+  if(has('cvs_msa')){sc.central_degenerative+=35;sc.orthostatic+=15;}
+  if(hasAnyV('cvs_cpa','cvs_ms'))sc.central_structural+=50;
+  if(has('cvs_somatic')){sc.somatic+=45;sc.pppd+=10;if(has('psych_depression'))sc.somatic+=20;if(has('psych_anxiety_dx'))sc.somatic+=10;}
   // ── 共同促成因素：由複選的情境題與藥物題決定，每個診斷只取最高一次，不重複累加 ──
   const ctx=(k,p)=>{cx[k]=Math.max(cx[k],p);};
+  if(hasAnyV('ctx_refractive','ctx_mono_diplopia'))ctx('refractive',60);
+  if(has('ctx_bino_diplopia'))ctx('binocular_diplopia',60);
+  if(has('ctx_nystagmus'))ctx('nystagmus',70);
+  if(has('ctx_bedridden'))ctx('orthostatic',60);
   if(has('ctx_neck'))ctx('cervicogenic',55);
   if(has('ctx_visual'))ctx('visual',55);
   if(has('ctx_sarcopenia'))ctx('multisensory',50);
@@ -471,7 +557,7 @@ function showResult(type){
   rc.className='result-card show';
   if(URGENT_CFG[type]){
     const cfg=URGENT_CFG[type];
-    rc.innerHTML=`<div class="urgent-result-wrap"><h2>${cfg.title}</h2><p>${cfg.body}</p><div class="urgent-actions-box">建議行動：${cfg.action}</div></div><div class="result-actions"><button class="btn btn-primary" id="rb">重新評估</button></div>`;
+    rc.innerHTML=`<div class="urgent-result-wrap"><h2>${cfg.title}</h2><p>${cfg.body}</p><div class="urgent-actions-box">建議行動：${cfg.action}</div></div><div class="result-body">${deptSummary([type])}</div><div class="result-actions"><button class="btn btn-primary" id="rb">重新評估</button></div>`;
     rc.querySelector('#rb').addEventListener('click',restart);
     document.getElementById('disclaimer').style.display='block';return;
   }
@@ -502,6 +588,7 @@ function showResult(type){
   const hasEvs=hasAnyV('timing_evs_short','timing_evs_long','timing_chronic_episodic');
   const hasTia=result.diagnoses.find(d=>d.key==='tia');
   const addendum=hasVascular&&hasEvs&&!hasTia?`<div style="background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.2);border-radius:2px;padding:14px 18px"><strong style="color:var(--accent);font-size:12px;">⚠️ TIA 尚未完全排除</strong><p style="font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.7">患者有血管風險因子，建議同步評估後循環 TIA，尤其若發作為突發突止型態。漏診 TIA 後 30 天中風相對風險為對照組的 9.3 倍。</p></div>`:'';
+  body+=deptSummary(result.diagnoses.map(d=>d.key).concat(result.contrib.map(d=>d.key),(hasVascular&&hasEvs&&!hasTia)?['tia']:[]).filter((k,i,a)=>a.indexOf(k)===i));
   rc.innerHTML=`<div class="result-header"><h2>評估結果 · Differential Diagnosis</h2><p>${result.diagnoses.length===1?'主要診斷：高度符合單一診斷':'主要診斷：依可能性排列'}</p></div><div class="result-body">${body}</div>${addendum}<div class="result-actions"><button class="btn btn-primary" id="rb2">重新評估</button><button class="btn btn-ghost" onclick="window.print()">列印</button></div>`;
   rc.querySelector('#rb2').addEventListener('click',restart);
   document.getElementById('disclaimer').style.display='block';
