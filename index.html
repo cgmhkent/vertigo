@@ -24,9 +24,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);min-height:10
 .masthead-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pill{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(247,246,242,.6)}
 .prog-bar-wrap{background:#2a2824;padding:10px 24px;max-width:700px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.prog-track{flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.prog-track{flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}
 .prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;width:0%}
-.prog-label{font-family:var(--mono);font-size:10px;color:rgba(247,246,242,.4);white-space:nowrap}
+.prog-label{font-family:var(--mono);font-size:12px;color:rgba(247,246,242,.85);white-space:nowrap}
 main{max-width:700px;margin:0 auto;padding:28px 24px 80px}
 .history{margin-bottom:18px;display:flex;flex-direction:column;gap:5px}
 .history-item{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink3);padding:7px 12px;background:var(--surface2);border-radius:2px;border-left:2px solid var(--rule);cursor:pointer;transition:border-color .15s}
@@ -107,12 +107,37 @@ main{max-width:700px;margin:0 auto;padding:28px 24px 80px}
 .dept-name{font-size:14px;font-weight:700;color:var(--ink)}
 .dept-why{font-size:11px;color:var(--ink3);margin:2px 0 6px}
 .dept-tests{padding-left:18px;font-size:12px;color:var(--ink2);line-height:1.8}
+.masthead-notice{margin:8px 0 4px;max-width:780px;padding:8px 12px;border-left:3px solid #e87c76;background:rgba(232,124,118,.14);color:#f3d9d6;font-size:12.5px;line-height:1.65}
+.masthead-notice strong{color:#fff}
+.masthead-inner,.prog-bar-wrap{max-width:1400px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1400px;margin:0 auto;align-items:start}
+.split main{max-width:none;margin:0}
+.flow-pane{position:sticky;top:0;height:100vh;overflow:auto;border-left:1px solid var(--rule);background:var(--surface);padding:14px 16px 24px}
+.flow-head{font-size:13px;font-weight:700;color:var(--ink);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}
+.flow-head small{font-weight:400;font-size:11px;color:var(--ink3)}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.fl{width:100%;height:auto;display:block}
+.fl .th{font-size:14px;font-weight:600}.fl .ts{font-size:12px}
+.fl .ln{stroke:#8a867a;stroke-width:1;fill:none}
+.fl .nd-gray rect{fill:#f1efe8;stroke:#b4b2a9}.fl .nd-gray text{fill:#444441}
+.fl .nd-red rect{fill:#fcebeb;stroke:#a32d2d}.fl .nd-red text{fill:#791f1f}
+.fl .nd-teal rect{fill:#e1f5ee;stroke:#0f6e56}.fl .nd-teal text{fill:#085041}
+.fl .nd-purple rect{fill:#eeedfe;stroke:#534ab7}.fl .nd-purple text{fill:#3c3489}
+.fl text{fill:#5f5e5a}
+.fl [data-n]{opacity:.3;transition:opacity .25s}
+.fl [data-n].fl-done{opacity:1}
+.fl [data-n].fl-done rect{stroke-width:2}
+.fl [data-n].fl-cur{opacity:1}
+.fl [data-n].fl-cur rect{stroke:var(--accent);stroke-width:3.5;animation:flpulse 1.4s ease-in-out infinite}
+@keyframes flpulse{50%{stroke-width:1.5}}
+@media(max-width:900px){.split{display:block}.flow-pane{position:static;height:auto;max-height:80vh;border-left:0;border-top:1px solid var(--rule)}}
 </style>
 </head>
 <body>
 <div class="masthead">
   <div class="masthead-inner">
     <div class="masthead-eyebrow">臨床輔助工具 · TiTrATE Framework</div>
+    <div class="masthead-notice"><strong>僅對典型症狀提供評估參考。</strong>臨床表現可能不典型，或因個人感受差異造成描述不同，結果請勿當作確切診斷。</div>
     <div class="masthead-title">頭暈<em>評估</em>問卷</div>
     <div class="masthead-sub">Timing · Triggers · Targeted Exam — 急性、發作性、慢性全覆蓋</div>
     <div class="masthead-pills">
@@ -125,15 +150,18 @@ main{max-width:700px;margin:0 auto;padding:28px 24px 80px}
     <div class="prog-label" id="progLabel">0 題已答</div>
   </div>
 </div>
+<div class="split">
 <main>
   <div class="history" id="history"></div>
   <div id="qArea"></div>
   <div class="result-card" id="resultCard"></div>
   <div class="disclaimer" id="disclaimer" style="display:none">
     <strong>本工具僅供臨床輔助參考，不取代醫師判斷。</strong>
-    問卷結果為機率推算。若有複視、肢體無力、構音障礙、劇烈頭痛、意識改變或無法行走，請立即至急診評估。
+    問卷結果為機率推算，僅對典型症狀提供參考，臨床表現可能不典型，請勿當作確切診斷。若有複視、肢體無力、構音障礙、劇烈頭痛、意識改變或無法行走，請立即至急診評估。
   </div>
 </main>
+<aside class="flow-pane" id="flowPane"><div class="flow-head">評估流程進度<small><span class="lg" style="background:#e1f5ee;border:2px solid #0f6e56"></span>已走過　<span class="lg" style="background:#fff;border:3px solid var(--accent)"></span>目前位置　<span style="opacity:.4">淡色：尚未經過</span></small></div><svg class="fl" viewBox="0 0 680 1164" role="img" aria-label="頭暈評估流程圖"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#8a867a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><line x1="248" y1="48" x2="212" y2="48" class="ln" marker-end="url(#fa)"/><line x1="432" y1="48" x2="468" y2="48" class="ln" marker-end="url(#fa)"/><line x1="340" y1="78" x2="340" y2="102" class="ln" marker-end="url(#fa)"/><line x1="320" y1="150" x2="100" y2="184" class="ln" marker-end="url(#fa)"/><line x1="335" y1="150" x2="260" y2="184" class="ln" marker-end="url(#fa)"/><line x1="345" y1="150" x2="420" y2="184" class="ln" marker-end="url(#fa)"/><line x1="360" y1="150" x2="580" y2="184" class="ln" marker-end="url(#fa)"/><line x1="332" y1="502" x2="348" y2="230" class="ln" marker-end="url(#fa)"/><line x1="100" y1="602" x2="100" y2="626" class="ln"/><line x1="260" y1="522" x2="260" y2="626" class="ln"/><line x1="420" y1="522" x2="420" y2="626" class="ln"/><line x1="580" y1="562" x2="580" y2="626" class="ln"/><line x1="100" y1="626" x2="580" y2="626" class="ln"/><line x1="340" y1="626" x2="340" y2="640" class="ln" marker-end="url(#fa)"/><line x1="340" y1="692" x2="340" y2="706" class="ln" marker-end="url(#fa)"/><line x1="340" y1="918" x2="340" y2="936" class="ln" marker-end="url(#fa)"/><line x1="130" y1="988" x2="130" y2="1022" class="ln" marker-end="url(#fa)"/><line x1="340" y1="988" x2="340" y2="1022" class="ln" marker-end="url(#fa)"/><line x1="550" y1="988" x2="550" y2="1022" class="ln" marker-end="url(#fa)"/><g class="nd-red" data-n="rfS"><rect x="30" y="20" width="180" height="56" rx="8"/><text class="th" x="120" y="40" text-anchor="middle" dominant-baseline="central">疑似中風</text><text class="ts" x="120" y="58" text-anchor="middle" dominant-baseline="central">複視·無力·雷擊頭痛</text></g><g class="nd-gray" data-n="rf"><rect x="250" y="20" width="180" height="56" rx="8"/><text class="th" x="340" y="40" text-anchor="middle" dominant-baseline="central">紅旗症狀篩檢</text><text class="ts" x="340" y="58" text-anchor="middle" dominant-baseline="central">5 項，任一項即中止</text></g><g class="nd-red" data-n="rfC"><rect x="470" y="20" width="180" height="56" rx="8"/><text class="th" x="560" y="40" text-anchor="middle" dominant-baseline="central">心因性急症</text><text class="ts" x="560" y="58" text-anchor="middle" dominant-baseline="central">昏厥·胸痛·嚴重心悸</text></g><text class="ts" x="350" y="95">都沒有</text><g class="nd-gray" data-n="timing"><rect x="250" y="104" width="180" height="44" rx="8"/><text class="th" x="340" y="118" text-anchor="middle" dominant-baseline="central">時間型態 Timing</text><text class="ts" x="340" y="136" text-anchor="middle" dominant-baseline="central">症狀持續多久？</text></g><g class="nd-gray" data-n="bA"><rect x="30" y="186" width="140" height="48" rx="8"/><text class="th" x="100" y="202" text-anchor="middle" dominant-baseline="central">AVS 急性</text><text class="ts" x="100" y="220" text-anchor="middle" dominant-baseline="central">&gt;24 小時</text></g><g class="nd-gray" data-n="bE"><rect x="190" y="186" width="140" height="48" rx="8"/><text class="th" x="260" y="202" text-anchor="middle" dominant-baseline="central">EVS 發作性</text><text class="ts" x="260" y="220" text-anchor="middle" dominant-baseline="central">誘因（擇一）</text></g><g class="nd-gray" data-n="bI"><rect x="350" y="186" width="140" height="48" rx="8"/><text class="th" x="420" y="202" text-anchor="middle" dominant-baseline="central">間歇大發作</text><text class="ts" x="420" y="220" text-anchor="middle" dominant-baseline="central">每次發作多久</text></g><g class="nd-gray" data-n="bC"><rect x="510" y="186" width="140" height="48" rx="8"/><text class="th" x="580" y="202" text-anchor="middle" dominant-baseline="central">CVS 慢性</text><text class="ts" x="580" y="220" text-anchor="middle" dominant-baseline="central">特徵（擇一）</text></g><g class="nd-gray" data-n="a1"><rect x="30" y="250" width="140" height="30" rx="6"/><text class="ts" x="100" y="265" text-anchor="middle" dominant-baseline="central">①神經學徵象？</text></g><g class="nd-red" data-n="a2"><rect x="30" y="290" width="140" height="30" rx="6"/><text class="ts" x="100" y="305" text-anchor="middle" dominant-baseline="central">有→疑似中風 MRI</text></g><g class="nd-gray" data-n="a3"><rect x="30" y="330" width="140" height="30" rx="6"/><text class="ts" x="100" y="345" text-anchor="middle" dominant-baseline="central">②能否行走？</text></g><g class="nd-gray" data-n="a4"><rect x="30" y="370" width="140" height="30" rx="6"/><text class="ts" x="100" y="385" text-anchor="middle" dominant-baseline="central">③單側聽損耳鳴？</text></g><g class="nd-teal" data-n="a5"><rect x="30" y="410" width="140" height="30" rx="6"/><text class="ts" x="100" y="425" text-anchor="middle" dominant-baseline="central">有→迷路炎/聽損</text></g><g class="nd-gray" data-n="a6"><rect x="30" y="450" width="140" height="30" rx="6"/><text class="ts" x="100" y="465" text-anchor="middle" dominant-baseline="central">④HINTS 三步驟</text></g><g class="nd-teal" data-n="a7"><rect x="30" y="490" width="140" height="30" rx="6"/><text class="ts" x="100" y="505" text-anchor="middle" dominant-baseline="central">周邊→前庭神經炎</text></g><g class="nd-red" data-n="a8"><rect x="30" y="530" width="140" height="30" rx="6"/><text class="ts" x="100" y="545" text-anchor="middle" dominant-baseline="central">中樞→疑中風 MRI</text></g><g class="nd-gray" data-n="a9"><rect x="30" y="570" width="140" height="30" rx="6"/><text class="ts" x="100" y="585" text-anchor="middle" dominant-baseline="central">⑤年齡血管風險</text></g><g class="nd-teal" data-n="e1"><rect x="190" y="250" width="140" height="30" rx="6"/><text class="ts" x="260" y="265" text-anchor="middle" dominant-baseline="central">翻身低頭→BPPV</text></g><g class="nd-red" data-n="e2"><rect x="190" y="290" width="140" height="30" rx="6"/><text class="ts" x="260" y="305" text-anchor="middle" dominant-baseline="central">非典型位置→中樞</text></g><g class="nd-teal" data-n="e3"><rect x="190" y="330" width="140" height="30" rx="6"/><text class="ts" x="260" y="345" text-anchor="middle" dominant-baseline="central">站起瞬間→低血壓</text></g><g class="nd-teal" data-n="e4"><rect x="190" y="370" width="140" height="30" rx="6"/><text class="ts" x="260" y="385" text-anchor="middle" dominant-baseline="central">運動久站→心因性</text></g><g class="nd-teal" data-n="e5"><rect x="190" y="410" width="140" height="30" rx="6"/><text class="ts" x="260" y="425" text-anchor="middle" dominant-baseline="central">聲音壓力→SSCD</text></g><g class="nd-teal" data-n="e6"><rect x="190" y="450" width="140" height="30" rx="6"/><text class="ts" x="260" y="465" text-anchor="middle" dominant-baseline="central">緊張換氣→焦慮</text></g><g class="nd-gray" data-n="e7"><rect x="190" y="490" width="140" height="30" rx="6"/><text class="ts" x="260" y="505" text-anchor="middle" dominant-baseline="central">無誘因→自發型</text></g><g class="nd-teal" data-n="i1"><rect x="350" y="250" width="140" height="30" rx="6"/><text class="ts" x="420" y="265" text-anchor="middle" dominant-baseline="central">頭痛畏光→偏頭痛</text></g><g class="nd-teal" data-n="i2"><rect x="350" y="290" width="140" height="30" rx="6"/><text class="ts" x="420" y="305" text-anchor="middle" dominant-baseline="central">耳鳴耳悶→梅尼爾</text></g><g class="nd-red" data-n="i3"><rect x="350" y="330" width="140" height="30" rx="6"/><text class="ts" x="420" y="345" text-anchor="middle" dominant-baseline="central">數分突發→疑 TIA</text></g><g class="nd-gray" data-n="i4"><rect x="350" y="370" width="140" height="30" rx="6"/><text class="ts" x="420" y="385" text-anchor="middle" dominant-baseline="central">不確定→逐項追問</text></g><g class="nd-gray" data-n="i5"><rect x="350" y="410" width="140" height="30" rx="6"/><text class="ts" x="420" y="425" text-anchor="middle" dominant-baseline="central">偏頭痛史與特徵</text></g><g class="nd-gray" data-n="i6"><rect x="350" y="450" width="140" height="30" rx="6"/><text class="ts" x="420" y="465" text-anchor="middle" dominant-baseline="central">耳部症狀</text></g><g class="nd-gray" data-n="i7"><rect x="350" y="490" width="140" height="30" rx="6"/><text class="ts" x="420" y="505" text-anchor="middle" dominant-baseline="central">血管風險因子</text></g><g class="nd-teal" data-n="c1"><rect x="510" y="250" width="140" height="30" rx="6"/><text class="ts" x="580" y="265" text-anchor="middle" dominant-baseline="central">複雜視覺→PPPD</text></g><g class="nd-teal" data-n="c2"><rect x="510" y="290" width="140" height="30" rx="6"/><text class="ts" x="580" y="305" text-anchor="middle" dominant-baseline="central">轉頭視跳→前庭低下</text></g><g class="nd-teal" data-n="c3"><rect x="510" y="330" width="140" height="30" rx="6"/><text class="ts" x="580" y="345" text-anchor="middle" dominant-baseline="central">腳軟易跌→感官失衡</text></g><g class="nd-teal" data-n="c4"><rect x="510" y="370" width="140" height="30" rx="6"/><text class="ts" x="580" y="385" text-anchor="middle" dominant-baseline="central">走路如酒醉→小腦</text></g><g class="nd-teal" data-n="c5"><rect x="510" y="410" width="140" height="30" rx="6"/><text class="ts" x="580" y="425" text-anchor="middle" dominant-baseline="central">站起暈排尿→MSA</text></g><g class="nd-teal" data-n="c6"><rect x="510" y="450" width="140" height="30" rx="6"/><text class="ts" x="580" y="465" text-anchor="middle" dominant-baseline="central">單側耳鳴→聽神經瘤</text></g><g class="nd-teal" data-n="c7"><rect x="510" y="490" width="140" height="30" rx="6"/><text class="ts" x="580" y="505" text-anchor="middle" dominant-baseline="central">年輕視麻→MS</text></g><g class="nd-teal" data-n="c8"><rect x="510" y="530" width="140" height="30" rx="6"/><text class="ts" x="580" y="545" text-anchor="middle" dominant-baseline="central">睡眠差低落→身心症</text></g><g class="nd-gray" data-n="common"><rect x="30" y="642" width="620" height="48" rx="8"/><text class="th" x="340" y="658" text-anchor="middle" dominant-baseline="central">共通題</text><text class="ts" x="340" y="676" text-anchor="middle" dominant-baseline="central">①風險背景（年齡×血管）②生活情境（複選）③藥物與誘因</text></g><g data-n="ctxh"><text class="ts" x="30" y="724">生活情境選項 → 傾向診斷・建議科別</text></g><g class="nd-teal" data-n="x1"><rect x="30" y="734" width="300" height="30" rx="6"/><text class="ts" x="180" y="749" text-anchor="middle" dominant-baseline="central">頸部僵硬→頸因性頭暈・復健科</text></g><g class="nd-teal" data-n="x2"><rect x="30" y="772" width="300" height="30" rx="6"/><text class="ts" x="180" y="787" text-anchor="middle" dominant-baseline="central">眼睛視力症狀→視覺屈光・眼科</text></g><g class="nd-teal" data-n="x3"><rect x="30" y="810" width="300" height="30" rx="6"/><text class="ts" x="180" y="825" text-anchor="middle" dominant-baseline="central">腳軟易跌→感官失衡・復健科</text></g><g class="nd-teal" data-n="x4"><rect x="30" y="848" width="300" height="30" rx="6"/><text class="ts" x="180" y="863" text-anchor="middle" dominant-baseline="central">冒冷汗蒼白→代謝貧血・抽血</text></g><g class="nd-teal" data-n="x5"><rect x="30" y="886" width="300" height="30" rx="6"/><text class="ts" x="180" y="901" text-anchor="middle" dominant-baseline="central">飲酒後不穩→酒精相關・神經內科</text></g><g class="nd-teal" data-n="x6"><rect x="350" y="734" width="300" height="30" rx="6"/><text class="ts" x="500" y="749" text-anchor="middle" dominant-baseline="central">3 月內頭部外傷→腦震盪後・神內耳鼻喉</text></g><g class="nd-teal" data-n="x7"><rect x="350" y="772" width="300" height="30" rx="6"/><text class="ts" x="500" y="787" text-anchor="middle" dominant-baseline="central">遮一眼重影消失→雙眼複視・眼科神內</text></g><g class="nd-teal" data-n="x8"><rect x="350" y="810" width="300" height="30" rx="6"/><text class="ts" x="500" y="825" text-anchor="middle" dominant-baseline="central">頭不動景物抖→疑眼震・神內眼科</text></g><g class="nd-teal" data-n="x9"><rect x="350" y="848" width="300" height="30" rx="6"/><text class="ts" x="500" y="863" text-anchor="middle" dominant-baseline="central">脊損臥床站起暈→低血壓・復健心內</text></g><g class="nd-red" data-n="x10"><rect x="350" y="886" width="300" height="30" rx="6"/><text class="ts" x="500" y="901" text-anchor="middle" dominant-baseline="central">眼脹痛頭痛→急性青光眼・眼科當日</text></g><g class="nd-teal" data-n="result"><rect x="30" y="938" width="620" height="48" rx="8"/><text class="th" x="340" y="954" text-anchor="middle" dominant-baseline="central">評分排序 → 評估結果</text><text class="ts" x="340" y="972" text-anchor="middle" dominant-baseline="central">參考診斷最多 3 項＋共同促成因素</text></g><text class="ts" x="350" y="1010">依診斷對應</text><g class="nd-purple" data-n="dENT"><rect x="40" y="1024" width="180" height="52" rx="8"/><text class="th" x="130" y="1042" text-anchor="middle" dominant-baseline="central">耳鼻喉頭頸外科</text><text class="ts" x="130" y="1060" text-anchor="middle" dominant-baseline="central">聽力・ENG・鼓室</text></g><g class="nd-purple" data-n="dNEU"><rect x="250" y="1024" width="180" height="52" rx="8"/><text class="th" x="340" y="1042" text-anchor="middle" dominant-baseline="central">神經內科</text><text class="ts" x="340" y="1060" text-anchor="middle" dominant-baseline="central">MRI・頸超・RRIV</text></g><g class="nd-purple" data-n="dCAR"><rect x="460" y="1024" width="180" height="52" rx="8"/><text class="th" x="550" y="1042" text-anchor="middle" dominant-baseline="central">心臟內科</text><text class="ts" x="550" y="1060" text-anchor="middle" dominant-baseline="central">ECG・Holter・心超</text></g><g class="nd-purple" data-n="dEYE"><rect x="40" y="1090" width="180" height="52" rx="8"/><text class="th" x="130" y="1108" text-anchor="middle" dominant-baseline="central">眼科</text><text class="ts" x="130" y="1126" text-anchor="middle" dominant-baseline="central">驗光・眼壓・Hess</text></g><g class="nd-purple" data-n="dREH"><rect x="250" y="1090" width="180" height="52" rx="8"/><text class="th" x="340" y="1108" text-anchor="middle" dominant-baseline="central">復健科</text><text class="ts" x="340" y="1126" text-anchor="middle" dominant-baseline="central">Romberg・Berg・FGA</text></g><g class="nd-purple" data-n="dPSY"><rect x="460" y="1090" width="180" height="52" rx="8"/><text class="th" x="550" y="1108" text-anchor="middle" dominant-baseline="central">精神科</text><text class="ts" x="550" y="1126" text-anchor="middle" dominant-baseline="central">HADS・HRV</text></g></svg></aside>
+</div>
 <script>
 const Q = {
   q_redflags:{tag:'第一步 · 排除紅旗症狀',text:'是否有以下任一立即警示症狀？',hint:'這些症狀需立即急診評估',urgent:true,options:[
@@ -142,9 +170,7 @@ const Q = {
     {key:'C',main:'此生最嚴重的頭痛（雷擊頭痛）或突發劇烈頸痛',value:'rf_headache',next:'result_urgent_stroke'},
     {key:'D',main:'意識喪失或幾乎昏倒',value:'rf_syncope',next:'result_urgent_cardiac'},
     {key:'E',main:'胸痛或嚴重心悸',value:'rf_cardiac',next:'result_urgent_cardiac'},
-    {key:'F',main:'眼睛脹痛、視力模糊，合併同側頭痛',sub:'急性隅角閉鎖性青光眼可能',value:'rf_eye',next:'result_urgent_glaucoma'},
-    {key:'G',main:'突然單側聽力喪失（數小時至數天內）',sub:'突發性聽力喪失',value:'rf_ssnhl',next:'result_urgent_ssnhl'},
-    {key:'H',main:'以上都沒有',value:'rf_none',next:'q_timing'},
+    {key:'F',main:'以上都沒有',value:'rf_none',next:'q_timing'},
   ]},
   q_timing:{tag:'第二步 · Timing 時間模式',text:'這次頭暈，是哪種時間型態？',hint:'TiTrATE 的第一個 T，是分類最關鍵的問題',options:[
     {key:'A',main:'持續不停，超過 24 小時',sub:'急性前庭症候群（AVS）',value:'timing_avs',next:'q_avs_neuro'},
@@ -276,25 +302,26 @@ const Q = {
     {key:'C',main:'曾得過腦膜炎',value:'bvf_meningitis',next:'q_risk'},
     {key:'D',main:'以上都沒有',value:'bvf_none',next:'q_risk'},
   ]},
-  q_risk:{tag:'通用 · 風險背景',text:'年齡與血管風險背景？',options:[
-    {key:'A',main:'60 歲以上，有 2 項以上血管風險',value:'risk_high',next:'q_context'},
-    {key:'B',main:'60 歲以上，無特別風險',value:'risk_age',next:'q_context'},
-    {key:'C',main:'60 歲以下，有 1 項以上血管風險',value:'risk_young_vascular',next:'q_context'},
-    {key:'D',main:'60 歲以下，無血管風險',value:'risk_low',next:'q_context'},
+  q_risk:{tag:'通用 · 風險背景',text:'年齡與血管風險背景？（血管風險：高血壓、糖尿病、高血脂、吸菸、心房顫動、冠心病、曾中風或 TIA，每項算 1 項）',derive:v=>v.includes('risk_age_v1')?['risk_age','risk_young_vascular']:v.includes('risk_young_v2')?['risk_young_vascular']:[],options:[
+    {key:'A',main:'60 歲（含）以上，有 2 項以上血管風險',value:'risk_high',next:'q_context'},
+    {key:'B',main:'60 歲（含）以上，有 1 項血管風險',value:'risk_age_v1',next:'q_context'},
+    {key:'C',main:'60 歲（含）以上，沒有血管風險',value:'risk_age',next:'q_context'},
+    {key:'D',main:'未滿 60 歲，有 2 項以上血管風險',value:'risk_young_v2',next:'q_context'},
+    {key:'E',main:'未滿 60 歲，有 1 項血管風險',value:'risk_young_vascular',next:'q_context'},
+    {key:'F',main:'未滿 60 歲，沒有血管風險',value:'risk_low',next:'q_context'},
   ]},
   q_context:{tag:'通用 · 生活情境',text:'頭暈和以下哪些情況有關？',multi:true,hint:'可複選；都不符合請選最後一項',options:[
     {key:'A',main:'頸部僵硬疼痛，轉頸或長時間低頭、固定姿勢後頭暈',sub:'頸因性頭暈（多為排除性診斷）',value:'ctx_neck',next:'q_meds'},
-    {key:'B',main:'看螢幕、滑手機、逛超市，或搭車船、玩 VR、剛換新眼鏡後加重',sub:'視覺相關頭暈 / 暈動症',value:'ctx_visual',next:'q_meds'},
+    {key:'B',main:'眼睛或視力相關的症狀',sub:'含：看螢幕、逛超市、搭車船或 VR 加重；新配眼鏡或換多焦鏡片；白內障或近視雷射術後；遮住一眼後仍有重影（單眼複視）。建議眼科評估',value:'ctx_visual',next:'q_meds'},
     {key:'C',main:'腳軟、走路搖晃，沒有旋轉感，容易跌倒或覺得腿力變差',sub:'年長者常見，肌少症、視力與本體覺退化',value:'ctx_sarcopenia',next:'q_meds'},
     {key:'D',main:'空腹時冒冷汗發抖，或長期疲倦、臉色蒼白、經血量多',sub:'貧血、低血糖、甲狀腺等代謝因素',value:'ctx_metabolic',next:'q_meds'},
     {key:'E',main:'喝酒後或宿醉，或長期飲酒後走路不穩',value:'ctx_alcohol',next:'q_meds'},
     {key:'F',main:'近 3 個月內頭部受撞擊、車禍或跌倒後開始，伴頭痛、專注力差、怕吵怕光',sub:'腦震盪後頭暈',value:'ctx_concussion',next:'q_meds'},
-    {key:'G',main:'新配眼鏡、換多焦鏡片，或近期白內障/近視雷射手術後',sub:'度數改變或兩眼度數差異；適應期常見，度數無誤可先觀察 2–3 個月',value:'ctx_refractive',next:'q_meds'},
-    {key:'H',main:'遮住一眼後，另一眼仍看到重影（單眼複視）',sub:'多為散光、白內障等屈光問題',value:'ctx_mono_diplopia',next:'q_meds'},
-    {key:'I',main:'遮住一眼後重影就消失（雙眼複視），且並非突然新發',sub:'斜視、腦神經或眼肌/眼窩疾病；若突然新發請回到紅旗症狀',value:'ctx_bino_diplopia',next:'q_meds'},
-    {key:'J',main:'看東西會晃動，或被告知眼球不自主跳動（後天新出現）',sub:'需排除腦幹、小腦病灶',value:'ctx_nystagmus',next:'q_meds'},
-    {key:'K',main:'脊髓損傷或長期臥床，由躺/坐轉站立時頭暈',sub:'姿態性低血壓（復健科常見）',value:'ctx_bedridden',next:'q_meds'},
-    {key:'L',main:'以上都不符合',value:'ctx_none',next:'q_meds',exclusive:true},
+    {key:'G',main:'遮住一眼後重影就消失（雙眼複視），且並非突然新發',sub:'斜視、腦神經或眼肌/眼窩疾病；若突然新發請回到紅旗症狀',value:'ctx_bino_diplopia',next:'q_meds'},
+    {key:'H',main:'頭不動、眼睛注視時，景物仍持續規律地上下或左右抖動、跳動；或別人看到你的眼球不自主來回跳動',sub:'需為後天新出現。只在轉頭或走路時才晃，或單純覺得周遭在晃，不算；眼震需臨床檢查確認',value:'ctx_nystagmus',next:'q_meds'},
+    {key:'I',main:'脊髓損傷或長期臥床，由躺/坐轉站立時頭暈',sub:'姿態性低血壓（復健科常見）',value:'ctx_bedridden',next:'q_meds'},
+    {key:'J',main:'眼睛脹痛、視力模糊，合併同側頭痛',sub:'急性隅角閉鎖性青光眼可能，屬眼科急症',value:'ctx_glaucoma',next:'q_meds'},
+    {key:'K',main:'以上都不符合',value:'ctx_none',next:'q_meds',exclusive:true},
   ]},
   q_meds:{tag:'通用 · 藥物與誘因',text:'最近是否有以下情況？',multi:true,hint:'可複選',options:[
     {key:'A',main:'新開始或調整用藥（降壓藥、安眠藥、抗癲癇藥等）',value:'med_new',next:'DONE'},
@@ -307,13 +334,13 @@ const Q = {
 const DX = {
   multisensory:{name:'老年多感官失衡 / 肌少症相關不穩',phase:'other',action:'肌力與平衡訓練（阻力運動、太極）、維生素 D 與蛋白質營養評估、檢視多重用藥、視力與足部檢查、跌倒風險評估；同時排除姿態性低血壓。',match:['ctx_sarcopenia','cvs_aging'],flag:['risk_age'],alarm:[]},
   cervicogenic:{name:'頸因性頭暈',phase:'other',action:'屬排除性診斷，需先排除前庭與中樞原因。處置以頸椎物理治療、姿勢矯正為主。若合併突發劇烈頸痛或神經症狀，需排除椎動脈剝離。',match:['ctx_neck'],flag:[],alarm:[]},
-  visual:{name:'視覺相關頭暈（含暈動症）',phase:'other',action:'視力檢查與驗光（新眼鏡、多焦點鏡片有適應期），減少螢幕時間。暈動症以預防與適應策略為主。若長期在複雜視覺場景加重，考慮 PPPD 評估與前庭復健。',match:['ctx_visual'],flag:[],alarm:[]},
+  visual:{name:'視覺／屈光相關頭暈（含暈動症）',phase:'other',action:'確認最佳矯正視力與現用眼鏡度數、眼壓。新眼鏡或多焦鏡片有適應期（長者尤明顯），度數無誤可先觀察 2–3 個月；白內障或雷射術後可能因兩眼度數差異不適；單眼複視多為散光、白內障。減少螢幕時間；暈動症以預防與適應為主；若長期在複雜視覺場景加重，考慮 PPPD 評估與前庭復健。',match:['ctx_visual'],flag:[],alarm:[]},
   metabolic:{name:'貧血、低血糖等代謝因素',phase:'other',action:'抽血檢查：血紅素與鐵蛋白、血糖（含 HbA1c）、電解質、甲狀腺功能、維生素 B12。評估飲食與月經失血，糖尿病用藥者需留意低血糖。',match:['ctx_metabolic'],flag:['med_systemic'],alarm:[]},
   alcohol:{name:'酒精相關頭暈',phase:'other',action:'急性：酒精可造成位置性眼震與小腦功能受抑制，停酒後多可緩解。長期飲酒：評估酒精相關小腦退化、周邊神經病變與維生素 B1 缺乏，必要時神經科與戒酒諮詢。',match:['ctx_alcohol'],flag:[],alarm:[]},
   concussion:{name:'腦震盪後頭暈（外傷後）',phase:'other',action:'評估是否仍有神經學症狀、必要時影像檢查。外傷後 BPPV、前庭功能受損、頸因性與偏頭痛都常見，需逐一分辨。建議前庭與眼動復健、漸進式活動。若頭痛加劇、反覆嘔吐或意識改變，立即急診。',match:['ctx_concussion'],flag:['med_trauma'],alarm:[]},
   bppv:{name:'良性陣發性位置性眩暈（BPPV）',phase:'evs',action:'Dix-Hallpike 確認後行 Epley 復位（成功率 80-90%）。後半規管佔 90%，水平半規管用 Barbecue Roll。外傷後 BPPV 建議追蹤。',match:['trigger_positional','bppv_30s','dix_pos'],flag:['med_trauma'],alarm:[]},
   vestibular_neuritis:{name:'前庭神經炎',phase:'avs',action:'類固醇治療（Prednisolone），前庭復健運動，追蹤聽力。若症狀惡化需 MRI。AVS 中佔約 60%。',match:['timing_avs','hints_peripheral','hearing_normal','avs_no_neuro'],flag:['cannot_walk'],alarm:[]},
-  labyrinthitis:{name:'迷路炎（含聽力受損）',phase:'avs',action:'類固醇治療，聽力學評估（純音聽力圖），注意排除 AICA 梗塞（需 MRI）。有聽損者預後需追蹤。',match:['timing_avs','new_unilateral_hearing_loss','tinnitus_new'],flag:[],alarm:['new_unilateral_hearing_loss']},
+  labyrinthitis:{name:'迷路炎／突發性聽力喪失（含聽力受損）',phase:'avs',action:'突發性聽力喪失屬耳科急症，宜盡速（越早越好）耳鼻喉科就診，類固醇治療與純音聽力檢查；注意排除 AICA 梗塞（需 MRI）。有聽損者預後需追蹤。',match:['timing_avs','new_unilateral_hearing_loss','tinnitus_new'],flag:[],alarm:['new_unilateral_hearing_loss']},
   vestibular_migraine:{name:'前庭型偏頭痛（Vestibular Migraine）',phase:'evs',action:'預防性藥物（Propranolol / Topiramate / Nortriptyline），避免誘因（睡眠、飲食、壓力）。眩暈求診者中佔 10-15%，兒童最常見病因。',match:['migraine_dx','evs_migraine_dur','mig_headache','mig_photophobia','mig_aura'],flag:['migraine_suspected'],alarm:[]},
   meniere:{name:'梅尼爾氏病（Meniere\'s Disease）',phase:'evs',action:'低鹽飲食（每日 < 2g）、利尿劑、Betahistine。難治性者考慮鼓室內類固醇注射。晚期雙側受累可發展為雙側前庭低下。',match:['meniere_full','evs_meniere_dur'],flag:['meniere_partial'],alarm:[]},
   tia:{name:'短暫性腦缺血發作（TIA）後循環',phase:'evs',action:'緊急神經科評估，MRI/MRA，抗血小板或抗凝治療。孤立眩暈是後循環中風最常見前驅症狀，漏診後 30 天中風風險為對照組 9.3 倍。',match:['evs_tia_dur','vascular_high'],flag:['vascular_mid','risk_high'],alarm:['vascular_high']},
@@ -324,17 +351,15 @@ const DX = {
   central_degenerative:{name:'中樞退化性疾病（小腦萎縮 / MSA / 帕金森氏症）',phase:'cvs',action:'神經科轉介，MRI 評估小腦與基底核，早期介入平衡復健與步態訓練。',match:['cvs_cerebellar','cvs_aging','cvs_msa'],flag:['risk_age'],alarm:[]},
   anxiety_pppd:{name:'焦慮 / 功能性頭暈（含過度換氣症候群）',phase:'evs',action:'焦慮管理、呼吸訓練、CBT，必要時身心科轉介。排除器質性原因後診斷。',match:['trigger_anxiety','psych_anxiety_dx','anxiety_hyperventilation','anxiety_panic','anxiety_dissociation'],flag:['psych_stress'],alarm:[]},
   medication:{name:'藥物副作用或全身性因素',phase:'evs',action:'回顧所有用藥，確認水分狀態與電解質，與開方醫師討論調整。',match:['med_new','med_systemic'],flag:[],alarm:[]},
-  refractive:{name:'屈光相關頭暈（新配眼鏡 / 術後 / 單眼複視）',phase:'other',action:'確認最佳矯正視力與現用眼鏡度數。新眼鏡適應期（長者換多焦鏡片尤明顯）若度數無誤可先觀察 2–3 個月；白內障或雷射術後可能因兩眼度數差異不適。單眼複視多為散光、白內障。',match:['ctx_refractive','ctx_mono_diplopia'],flag:[],alarm:[]},
+  angle_closure:{name:'急性眼壓上升（急性隅角閉鎖性青光眼）',phase:'other',action:'眼脹痛、視力模糊、同側頭痛，有時僅以頭暈表達；屬眼科急症，需當日測量眼壓並由眼科處理。',match:['ctx_glaucoma'],flag:[],alarm:['ctx_glaucoma']},
   binocular_diplopia:{name:'雙眼複視（斜視 / 腦神經 / 眼肌眼窩疾病）',phase:'other',action:'遮一眼即消失。可能為先天或後天斜視、第 3/4/6 對腦神經、腦幹或前庭系統受損，或甲狀腺眼疾、眼窩腫瘤、發炎。以 Hess chart 評估斜視；突然新發或合併神經症狀需緊急神經評估。',match:['ctx_bino_diplopia'],flag:[],alarm:['ctx_bino_diplopia']},
-  nystagmus:{name:'後天眼球震顫（需排除中樞病灶）',phase:'other',action:'後天眼震會造成視力障礙與暈眩，常與腦幹、小腦病灶有關，需 MRI 排除發炎、梗塞、腫瘤壓迫。先天性眼震多已適應，通常不抱怨暈眩。',match:['ctx_nystagmus'],flag:[],alarm:['ctx_nystagmus']},
+  nystagmus:{name:'疑似後天眼球震顫（需臨床確認、排除中樞病灶）',phase:'other',action:'眼震是眼球不自主、規律的來回擺動（常為慢速漂移加快速回位的跳動），病人多半不易自覺，常表現為靜止時景物跳動，需由醫師檢查眼動（必要時眼震圖）確認。後天眼震會造成視力障礙與暈眩，常與腦幹、小腦病灶有關，需 MRI 排除發炎、梗塞、腫瘤壓迫。先天性眼震多已適應，通常不抱怨暈眩。',match:['ctx_nystagmus'],flag:[],alarm:['ctx_nystagmus']},
   cardiac:{name:'心因性 / 反射性暈厥或心律不整相關頭暈',phase:'evs',action:'測臥立位血壓與 ECG；陣發性者以 Holter / Loop recorder 捕捉；已知心臟病或運動中暈厥者加做心臟超音波與運動心電圖。檢視降壓藥、利尿劑等影響心跳的藥物。',match:['trigger_exertion','ortho_palp','cardiac_low'],flag:['vf_af'],alarm:[]},
   central_structural:{name:'中樞結構性病變（聽神經瘤 / 小腦橋腦角腫瘤 / 多發性硬化症）',phase:'cvs',action:'單側聽力漸進下降合併耳鳴與不穩，疑聽神經瘤或小腦橋腦角腫瘤；較年輕且有反覆視力或感覺運動症狀，疑多發性硬化症。建議 MRI、純音聽力與腦幹聽覺誘發電位，轉神經科。',match:['cvs_cpa','cvs_ms'],flag:[],alarm:[]},
   somatic:{name:'憂鬱 / 身心症相關頭暈',phase:'cvs',action:'屬排除性診斷：需先確認耳科與神經科檢查無結構異常。以 HADS 評估焦慮與憂鬱，精神科治療，可合併前庭復健。',match:['cvs_somatic'],flag:['psych_depression'],alarm:[]},
 };
 
 const URGENT_CFG = {
-  result_urgent_glaucoma:{title:'🔴 疑似急性眼壓上升（急性隅角閉鎖性青光眼）',body:'眼睛脹痛、視力模糊，常合併同側頭痛，病人有時僅以「頭暈」表達。',action:'立即眼科急診・測量眼壓・最佳矯正視力'},
-  result_urgent_ssnhl:{title:'⚠️ 疑似突發性聽力喪失',body:'突發單側聽力受損屬耳科急症，需盡速評估；若合併持續眩暈或神經學症狀，須排除 AICA 梗塞。',action:'盡速耳鼻喉科就診・純音聽力檢查・必要時 MRI'},
   result_urgent_stroke:{title:'🔴 高度懷疑後循環中風或腦幹病灶',body:'患者出現中樞神經警示徵象。注意：非對比頭部 CT 對後顱窩中風敏感度僅 7-16%，不應以 CT 陰性排除中風。建議立即 MRI，若 48 小時內 MRI 陰性但臨床高度懷疑，需 48-72 小時後重複影像。AVS 中約 25% 為後循環中風。',action:'立即 MRI（非 CT）・神經科緊急會診・監測生命徵象・中風中心評估'},
   result_urgent_cardiac:{title:'🔴 心因性暈厥 — 需緊急評估',body:'患者出現心悸合併暈厥感，或胸痛、呼吸困難等心血管高風險特徵。',action:'立即心電圖・心臟持續監測・心臟科會診・排除急性冠心症'},
   result_urgent_central_ppv:{title:'⚠️ 疑似中樞性位置性眩暈',body:'純向下跳動眼震（pure downbeat nystagmus）或非典型 Dix-Hallpike，需排除後顱窩佔位（小腦腫瘤、Arnold-Chiari 畸形、脫髓鞘病灶、小腦梗塞）。',action:'MRI 後顱窩序列・神經外科或神經科會診'},
@@ -350,8 +375,6 @@ const REF={
   result_urgent_stroke:[['急診／神經內科',[T_MRI+'（非 CT；陰性但高度懷疑時 48–72 小時後重複）','頸動脈超音波','抽血','腦幹聽覺誘發電位（視情況）']]],
   result_urgent_cardiac:[['急診／心臟內科',['12 導程心電圖（ECG）','心臟持續監測','Holter／Loop recorder','心臟超音波','運動心電圖（穩定後）','抽血']]],
   result_urgent_central_ppv:[['神經內科／神經外科',['腦部 MRI（後顱窩序列）','MRA']],['耳鼻喉頭頸外科',['內耳前庭功能檢查（ENG＋Caloric test）']]],
-  result_urgent_glaucoma:[['眼科（急診）',['眼壓','最佳矯正驗光視力']]],
-  result_urgent_ssnhl:[['耳鼻喉頭頸外科（盡速）',T_ENT],['神經內科',['腦部 MRI（合併持續眩暈或神經症狀時，排除 AICA 梗塞）']]],
   bppv:[['耳鼻喉頭頸外科',T_ENT]],
   vestibular_neuritis:[['耳鼻喉頭頸外科',T_ENT],['神經內科',['腦部 MRI（症狀惡化或疑中樞時）']]],
   labyrinthitis:[['耳鼻喉頭頸外科',T_ENT],['神經內科',['腦部 MRI（排除 AICA 梗塞）','腦幹聽覺誘發電位']]],
@@ -371,7 +394,7 @@ const REF={
   multisensory:[['復健科',T_BAL],['眼科',T_EYE],['心臟內科／神經內科',[T_ORTHO+'（排除姿態性低血壓）']]],
   cervicogenic:[['復健科',T_BAL],['神經內科',['頸動脈超音波／MRA（突發劇烈頸痛或神經症狀，排除椎動脈剝離）']]],
   visual:[['眼科',T_EYE]],
-  refractive:[['眼科',T_EYE]],
+  angle_closure:[['眼科（當日）',['眼壓','最佳矯正驗光視力']]],
   binocular_diplopia:[['眼科',T_EYE.concat(['斜視檢查（Hess chart）'])],['神經內科',['腦部 MRI（排除第 3、4、6 對腦神經或腦幹病灶）']]],
   nystagmus:[['神經內科',['腦部 MRI（腦幹、小腦：排除發炎、梗塞、腫瘤）']],['眼科',T_EYE]],
   metabolic:[['家醫科／內科',['抽血：血紅素、鐵蛋白、血糖／HbA1c、電解質、甲狀腺功能、維生素 B12']]],
@@ -379,6 +402,7 @@ const REF={
   concussion:[['神經內科',['腦部影像評估（MRI）']],['耳鼻喉頭頸外科',['純音聽力檢查','ENG＋Caloric test（外傷後 BPPV／前庭受損）']],['復健科',['前庭與眼動復健；動態平衡功能檢查']]],
 };
 function deptSummary(keys){
+  window.__lastKeys=keys;
   const m=new Map();
   keys.forEach(k=>{(REF[k]||[]).forEach(([d,ts])=>{
     if(!m.has(d))m.set(d,{why:[],ts:[]});
@@ -394,7 +418,38 @@ function deptSummary(keys){
 let history = [];
 let currentQ = 'q_redflags';
 
-function render(){renderHistory();renderQuestion();updateProgress();}
+const QNODE={q_redflags:'rf',q_timing:'timing',q_avs_neuro:'a1',q_avs_walk:'a3',q_avs_hearing:'a4',q_avs_hints:'a6',q_trigger:'bE',q_bppv_dur:'e1',q_bppv_dix:'e1',q_central_ppv:'e2',q_ortho:'e3',q_cardiac_detail:'e4',q_anxiety_detail:'e6',q_evs_duration:'bI',q_migraine_hx:'i5',q_migraine_features:'i5',q_meniere_ear:'i6',q_tia_risk:'i7',q_cvs_char:'bC',q_cvs_trigger:'c1',q_cvs_ototoxic:'c2',q_risk:'common',q_context:'ctxh',q_meds:'common',result_urgent_stroke:'rfS',result_urgent_cardiac:'rfC',result_urgent_central_ppv:'e2'};
+const VNODE={timing_avs:'bA',timing_avs_early:'bA',timing_evs_short:'bE',timing_evs_long:'bE',timing_chronic_episodic:'bI',timing_cvs:'bC',trigger_none:'bI',
+avs_cn:'a2',avs_motor:'a2',avs_ataxia:'a2',new_unilateral_hearing_loss:'a5',tinnitus_new:'a5',hints_peripheral:'a7',hints_central:'a8',hints_downbeat:'a8',
+trigger_positional:'e1',bppv_long:'e2',dix_downbeat:'e2',dix_atypical:'e2',cpv_neuro:'e2',cpv_downbeat:'e2',trigger_standing:'e3',trigger_exertion:'e4',trigger_sound:'e5',trigger_anxiety:'e6',
+evs_migraine_dur:'i1',evs_meniere_dur:'i2',evs_tia_dur:'i3',evs_short_random:'i4',evs_unclear:'i4',
+cvs_pppd_pattern:'c1',cvs_bvf_pattern:'c2',cvs_aging:'c3',cvs_cerebellar:'c4',cvs_msa:'c5',cvs_cpa:'c6',cvs_ms:'c7',cvs_somatic:'c8',
+ctx_neck:'x1',ctx_visual:'x2',ctx_sarcopenia:'x3',ctx_metabolic:'x4',ctx_alcohol:'x5',ctx_concussion:'x6',ctx_bino_diplopia:'x7',ctx_nystagmus:'x8',ctx_bedridden:'x9',ctx_glaucoma:'x10'};
+function updateFlow(){
+  try{
+    const svg=document.querySelector('svg.fl');if(!svg)return;
+    const vals=allVals();const has=v=>vals.includes(v);
+    const cvsBranch=has('timing_cvs');
+    const qn=id=>id==='q_psych_hx'?(cvsBranch?'c8':'e6'):QNODE[id];
+    const done=new Set();
+    history.forEach(h=>{const n=qn(h.qId);if(n)done.add(n);h.values.forEach(v=>{if(VNODE[v])done.add(VNODE[v]);});});
+    if(history.some(h=>h.qId==='q_risk')&&(has('timing_avs')||has('timing_avs_early')))done.add('a9');
+    const keys=window.__lastKeys;
+    let cur=qn(currentQ);
+    if(keys){
+      done.add('result');done.add('common');cur=QNODE[currentQ]||'result';
+      const DM=[['耳鼻喉','dENT'],['神經','dNEU'],['心臟','dCAR'],['眼科','dEYE'],['復健','dREH'],['精神','dPSY']];
+      keys.forEach(k=>(REF[k]||[]).forEach(r=>DM.forEach(([a,n])=>{if(r[0].includes(a))done.add(n);})));
+    }
+    svg.querySelectorAll('[data-n]').forEach(g=>{const id=g.getAttribute('data-n');g.classList.toggle('fl-done',done.has(id));g.classList.toggle('fl-cur',id===cur);});
+    const el=cur&&svg.querySelector('[data-n="'+cur+'"]'),pane=document.getElementById('flowPane');
+    if(el&&pane&&getComputedStyle(pane).position==='sticky'){
+      const r=el.getBoundingClientRect(),pr=pane.getBoundingClientRect();
+      pane.scrollTo({top:pane.scrollTop+(r.top-pr.top)-pr.height/3,behavior:'smooth'});
+    }
+  }catch(e){console.error(e);}
+}
+function render(){window.__lastKeys=null;renderHistory();renderQuestion();updateProgress();updateFlow();}
 
 function allVals(){return history.flatMap(h=>h.values);}
 
@@ -432,10 +487,22 @@ function renderQuestion(){
   if(q.multi)area.querySelector('#confirmBtn').addEventListener('click',()=>{if(sel.size)commit(Array.from(sel));});
 }
 
+function remainingMin(from){
+  if(!Q[from])return 0;
+  const seen=new Set([from]);let fr=[from],d=0;
+  while(fr.length){d++;const nx=[];
+    for(const id of fr){for(const o of Q[id].options){
+      if(!Q[o.next])return d;
+      if(!seen.has(o.next)){seen.add(o.next);nx.push(o.next);}
+    }}
+    fr=nx;}
+  return d;
+}
 function updateProgress(){
-  const pct=Math.min(history.length/12*100,93);
+  const n=history.length,k=remainingMin(currentQ),fin=!Q[currentQ];
+  const pct=fin?100:Math.round(n/(n+k)*100);
   document.getElementById('progFill').style.width=pct+'%';
-  document.getElementById('progLabel').textContent=history.length+' 題已答';
+  document.getElementById('progLabel').textContent=fin?('✔ 已完成，共答 '+n+' 題'):('已答 '+n+' 題・至少還需 '+k+' 題（'+pct+'%）');
 }
 
 function commit(idxs){
@@ -492,6 +559,7 @@ function compute(vals){
   if(has('evs_tia_dur'))sc.tia+=30;if(has('vascular_high'))sc.tia+=30;
   if(has('vascular_mid'))sc.tia+=15;if(has('risk_high'))sc.tia+=15;
   if(has('risk_young_vascular'))sc.tia+=8;
+  if(has('risk_young_v2'))sc.tia+=4;
   if(has('trigger_standing'))sc.orthostatic+=40;
   if(has('ortho_presyncope'))sc.orthostatic+=20;if(has('ortho_mild'))sc.orthostatic+=15;
   if(has('trigger_sound'))sc.sscd+=65;
@@ -517,9 +585,9 @@ function compute(vals){
   if(has('cvs_somatic')){sc.somatic+=45;sc.pppd+=10;if(has('psych_depression'))sc.somatic+=20;if(has('psych_anxiety_dx'))sc.somatic+=10;}
   // ── 共同促成因素：由複選的情境題與藥物題決定，每個診斷只取最高一次，不重複累加 ──
   const ctx=(k,p)=>{cx[k]=Math.max(cx[k],p);};
-  if(hasAnyV('ctx_refractive','ctx_mono_diplopia'))ctx('refractive',60);
   if(has('ctx_bino_diplopia'))ctx('binocular_diplopia',60);
   if(has('ctx_nystagmus'))ctx('nystagmus',70);
+  if(has('ctx_glaucoma'))ctx('angle_closure',90);
   if(has('ctx_bedridden'))ctx('orthostatic',60);
   if(has('ctx_neck'))ctx('cervicogenic',55);
   if(has('ctx_visual'))ctx('visual',55);
@@ -578,7 +646,7 @@ function showResult(type){
     body+=`<div class="dx-item"><div class="dx-header"><div class="dx-rank ${rankCls}">${i+1}</div><div class="dx-name">${info.name}</div><div class="dx-pct">${dx.pct}%</div></div><div class="dx-bar-wrap"><div class="dx-bar ${barCls}" style="width:${dx.pct}%"></div></div><div class="dx-action"><strong>建議處置：</strong>${info.action}</div><div class="dx-tags">${mTags}${fTags}${aTags}${pTag}</div></div>`;
   });
   if(result.contrib.length){
-    body+='<div class="sec-title">可能的共同促成因素</div><div class="sec-note">來自複選題的勾選，不計入上方百分比，可能與主要診斷同時存在，建議一併處理。</div>';
+    body+='<div class="sec-title">可能的共同促成因素</div><div class="sec-note">來自複選題的勾選，不計入上方百分比，可能與參考診斷同時存在，建議一併處理。</div>';
     result.contrib.forEach(d=>{
       const info=DX[d.key];if(!info)return;
       body+=`<div class="contrib-item"><div class="contrib-head"><span class="contrib-name">${info.name}</span><span class="strength ${d.strong?'s-strong':'s-maybe'}">${d.strong?'較可能':'可能'}</span></div><div class="dx-action"><strong>建議處置：</strong>${info.action}</div></div>`;
@@ -589,7 +657,7 @@ function showResult(type){
   const hasTia=result.diagnoses.find(d=>d.key==='tia');
   const addendum=hasVascular&&hasEvs&&!hasTia?`<div style="background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.2);border-radius:2px;padding:14px 18px"><strong style="color:var(--accent);font-size:12px;">⚠️ TIA 尚未完全排除</strong><p style="font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.7">患者有血管風險因子，建議同步評估後循環 TIA，尤其若發作為突發突止型態。漏診 TIA 後 30 天中風相對風險為對照組的 9.3 倍。</p></div>`:'';
   body+=deptSummary(result.diagnoses.map(d=>d.key).concat(result.contrib.map(d=>d.key),(hasVascular&&hasEvs&&!hasTia)?['tia']:[]).filter((k,i,a)=>a.indexOf(k)===i));
-  rc.innerHTML=`<div class="result-header"><h2>評估結果 · Differential Diagnosis</h2><p>${result.diagnoses.length===1?'主要診斷：高度符合單一診斷':'主要診斷：依可能性排列'}</p></div><div class="result-body">${body}</div>${addendum}<div class="result-actions"><button class="btn btn-primary" id="rb2">重新評估</button><button class="btn btn-ghost" onclick="window.print()">列印</button></div>`;
+  rc.innerHTML=`<div class="result-header"><h2>評估結果 · Differential Diagnosis</h2><p>${result.diagnoses.length===1?'參考診斷：高度符合單一診斷':'參考診斷：依可能性排列'}</p></div><div class="result-body">${body}</div>${addendum}<div class="result-actions"><button class="btn btn-primary" id="rb2">重新評估</button><button class="btn btn-ghost" onclick="window.print()">列印</button></div>`;
   rc.querySelector('#rb2').addEventListener('click',restart);
   document.getElementById('disclaimer').style.display='block';
 }
